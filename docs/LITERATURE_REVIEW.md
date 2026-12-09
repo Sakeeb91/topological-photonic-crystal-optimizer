@@ -85,11 +85,12 @@ The full audit with file:line references is summarised here; the severity labels
   - Flux analysis shows that **only leakage along the lattice is protected; radiation is not**.
   - This is the baseline any new result must beat. No fabrication, no 3D.
 - **Hotte-Kilburn & Bianucci, *Adv. Phys. X* (2025):** a review of 1D integrated topological photonics.
-- **Hotte-Kilburn, Ph.D. thesis (Concordia, F2026):**
-  - Fits tight-binding/SSH models to MPB bands.
-  - Shows that eigenvalues alone do not fix the SSH invariant; eigenvector or phase data are needed.
-  - Per the abstract, it has no new SSH-ring Q.
-  - **The full text could not be read here.** It is the main novelty risk for Paper A. Get it.
+- **Hotte-Kilburn, Ph.D. thesis (Concordia, Sept 2026; full 133-page PDF audited 2026-12-09):**
+  - *Design of Integrated Photonic Realizations of Tight-Binding Hamiltonians* (Supervisor: P. Bianucci; Committee includes S. Maiti).
+  - **Scope & methods:** Entirely 2D effective-index (0 3D simulations, 0 domain-wall cavities, 0 cavity $Q$ studies, 0 foundry rules). Ch. 4–5 extract 1D and SSH waveguide bands via 2D MEEP `run_k_points` + `Harminv` (App. A.1, `neff=1.91`, `width=0.465`, `radius=0.075`, `res=32`) and fit real squared frequencies $\Lambda_\pm(q) = C_2(q) \pm |h_3(q)|$ under an equal-diagonal ($d_z=0$) model, discarding $\text{Im}(\tilde f)$ (radiative loss).
+  - **Key SSH result (Ch. 5, pp. 45–62):** Shows eigenvalues alone only fix $C(q)$ and the autocorrelation $G(q)=|h(q)|^2$, leaving the complex phase and winding number/Zak phase undetermined (1D Fourier phase-retrieval ambiguity). Quantifies longer-range departure via $|\hat\gamma_2/\hat\gamma_0| = 11.0\%$ for holey SSH waveguides vs. $2.18\%$ for dielectric pillars (p. 59); holey 3rd-order fit is ill-conditioned ($\kappa_2 = 81.3$, p. 60) after dropping band-extraction artifacts, and the nearest-neighbor fit collapses to $|v|=|w|$ (p. 56).
+  - **Flat-band CROW (Ch. 6, pp. 63–86):** 2D scalar FEM (`NGSolve`, $n_{\text{eff}}=2.8$) on a 3-ring stub lattice (flatness $6.65\times 10^{-6}$, dark connector ring), plus a 75-cell TCMT/NEGF tight-binding model with synthetic scalar Gaussian onsite disorder $\sigma/J$ (not Maxwell FDTD).
+  - **Novelty verdict for Paper A: 100% clear.** Ch. 7 (pp. 89–90) explicitly leaves radiative/non-Hermitian loss, finite-device fields/topological states, and realistic fabrication disorder to future work. Moreover, his 11.0% higher-harmonic finding in holey SSH directly connects to our 3D MEEP observation that A- and B-type domain walls sit 40–55% off mid-gap and differ by 2.5–4x in $Q_{\text{rad}}$.
 - **McGarvey-Lechable, Ph.D. thesis (Concordia 2021), Ch. 5:**
   - An earlier SSH-ring design (R = 9.90 um, r = 78 nm, cell 622 nm, 2D).
   - Shows the two edge states splitting as the trivial segment shrinks.
@@ -313,7 +314,7 @@ Each candidate went through an adversarial novelty search and a compute and phys
 The core is C3 + C1, with C4 and C2 as sections.
 
 **Inputs to get first:**
-- the full text of the 2026 Ph.D. thesis;
+- ~~the full text of the 2026 Ph.D. thesis;~~ (audited 2026-12-09; zero overlap with 3D SSH cavity $Q$/disorder — see §3.1);
 - the exact 2D settings for J. Opt. 2024 (email the authors);
 - a target platform: ANT Si 220 nm (60 nm rule) as primary, with SiN 400 nm as the stretch platform.
 
@@ -363,7 +364,7 @@ The core is C3 + C1, with C4 and C2 as sections.
   - Wang et al., *PRL* 129, 186101 (2022) (author order differs between sources);
   - Liu et al., *Opt. Lett.* 50, 2570 (2025);
   - Gong vs Barczyk authorship of arXiv:2202.07620.
-- **Hotte-Kilburn Ph.D. thesis (2026):** only the abstract was read.
+- ~~**Hotte-Kilburn Ph.D. thesis (2026):** only the abstract was read.~~ **Resolved (2026-12-09):** full 133-page PDF read and audited in §3.1 (0 3D runs, 0 domain-wall cavities, 0 foundry rules).
 - **ANT SiN BOX thickness:** 4.5 um on the spec page vs 3 um on the order page.
 - **Not verified in this pass, but a referee will expect them distinguished:**
   - 2D topological ring lattices: Hafezi et al. 2013; Mittal et al. 2018; Bandres et al. and Harari et al. 2018.
