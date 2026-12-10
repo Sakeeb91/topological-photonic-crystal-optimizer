@@ -77,6 +77,7 @@ Run order: E0, E1, E2, E3, then E4 and E5. Each entry point accepts `--dry-run` 
 | E3-v2 | Graded-mirror SSH (`Nside 20/30`) + tuned linear-taper QL control (`res 29`) | `f01de21` / `205d7c9` | 7 | ~$1.01 actual ($7.64 cum. Modal) | **no-go**: SSH mirror-limited (`Q_ax <= 6.6e3`), linear-taper QL radiation-limited (`Q_rad = 3.6e3`) |
 | E3-colab-b1 | Fair `ql_recipe` controls (`air`/`dielectric` × `n_taper 20/30`, Pass 1+2) & `ssh_graded` `Nside 40/50/60` at `res 29` on Colab High-RAM CPU | `3e59567` (+ `e3_graded_scan.yaml`) | 11 | **$0 Modal** (`2.86 CU` Colab) | **no-go** (single res, Harminv `T_harm=1000` still climbing at `Q ~ 1e6`); **head-to-head comparable (`radiation`-limited)**: `ssh_graded[Nside=60]` `Q_rad = 1.24e6` (`Q_tot = 1.00e6`) beats best `ql_recipe[dielectric, n20]` `Q_rad = 3.52e5` by ~3.5× at `res 29` (unconverged `T_harm=1000`) |
 | E3-colab-b2a | Converged ringdown (`T_harm = 3000`, `res 29`): `ssh_graded` `Nside 60/70` + retuned (`edge_offset_nm = -14`) `ql_recipe[dielectric, n20/n30]` on Colab High-RAM CPU | `42fc479` (+ `e3_b2a_{graded,ql}.yaml`) | 6 | **$0 Modal** (`~9.5 CU` Colab incl. overnight restart) | **no-go** (single res — `E3c` running); **mirror closure & plateau PASS** (`ssh_graded[Nside=70]`: `Q_ax/Q_rad = 33.6 >= 10`, `q_rad_plateau = 0.47%`); **converged ranking reverses Batch 1**: `quan_loncar[diel, n20]` `Q_rad = 1.33e6` (`dQ_half = 3.7%`, `λ = 1548.1 nm`) beats `ssh_graded[Nside=70]` `Q_rad = 7.64e5` (`dQ_half = 7.4%`, `λ = 1542.1 nm`) by **1.74×** |
+| E4-pt-colab | First-order shifting-boundary perturbation theory (`sens3d`, `res 29`) on winning pair `ssh_graded[Nside=70]` vs `quan_loncar[diel, n20]` | `e7399e7` (`e4_colab.yaml`) | 3 | **$0 Modal** (`~0.7 CU` Colab) | **done**: **chiral protection splits by disorder class** — `ssh_graded` beats QL by **1.43×** on axial jitter (`position_x`: `0.084` vs `0.120 nm/nm`), but QL beats `ssh_graded` by **1.64×** on hole-radius jitter (`0.706` vs `1.161 nm/nm`) and **2.24×** on global CD etch bias (`-2.864` vs `-6.410 nm/nm`) |
 
 **Budget:** at most $10 of Modal spend for the whole program (user, 2026-11-05). Measured Modal spend remains **$7.64** (no Modal runs since E3 v2). Batch 1 ran on Google Colab High-RAM CPU (`google-colab-cli`, `2.86 CU` of `1,624.77 CU`, `$0` Modal; verified `0` active sessions and `0.00 CU/hr` after termination). `research/results/budget_guard.sh <app-id> [cap]` polls billing every 5 min and stops an app at the cap.
 
@@ -390,6 +391,20 @@ Combined with the `Nside = 20, 30` `ssh_graded` results from `modal_volume_2026-
 3. **Winning pair locked for `E3c`, `E4`, and `E5`:** `ssh_graded[Nside=70]` (`Q_rad = 7.64e5`, `49.8+7.6 = 57.4 um` beam) vs `quan_loncar[dielectric, n20]` (`Q_rad = 1.33e6`, `28.2 um` beam — beats `ssh_graded` by **1.74×** on intrinsic `Q_rad` at `res 29`, making `E4` disorder robustness the decisive test).
 4. **`T_harm = 1500` validated for `E3c`:** Both winning cavities' `Q_half` (`T = 1500`) already lie within `3.7–7.4%` of `T = 3000`, enabling 3-point resolution convergence (`e3c_colab.yaml`: `res = [29, 36, 43]`, `T_harm = 1500`, `2.30 px/r_min >= 2.0`) safely inside Colab's 24 h runtime limit.
 
+## E4-pt-colab: first-order shifting-boundary perturbation theory (`sens3d`, `res 29`, `2026-12-10`)
+
+- **Manifest:** `research/modal/manifests/e4_colab.yaml` (`T_harm = 400`, `n_theta = 32`, `n_z = 8`, `pt.mode_from = E3`).
+- **Results archived:** `research/results/colab_2026-12-10/E4/sens3d/{59ad49b5d17fec6d6361,73ee182713c2194bfdfb}.json` and logs `research/results/logs/e4_sens3d_{ql20,gr70}.log`.
+
+| Disorder class | `quan_loncar[diel, n20]` (`nm/nm`) | `ssh_graded[Nside=70]` (`nm/nm`) | Ratio (`SSH / QL`) | `σ_λ` at `σ = 3 nm` (QL vs SSH) | Physics interpretation |
+|---|---:|---:|---:|---|---|
+| **`position_x`** (axial jitter) | `0.1196` | **`0.0836`** | **`0.699×`** (**SSH 1.43× better**) | `0.36 nm` vs **`0.25 nm`** | Chiral / off-diagonal hopping modulation — protected by SSH symmetry |
+| **`radius`** (i.i.d. hole radius) | **`0.7064`** | `1.1610` | `1.644×` (**QL 1.64× better**) | **`2.12 nm`** vs `3.48 nm` | Diagonal on-site disorder — breaks chiral symmetry; smaller SSH holes carry higher sidewall field |
+| **`cd_bias`** (uniform etch bias) | **`-2.8640`** | `-6.4101` | `2.238×` (**QL 2.24× better**) | **`-8.59 nm`** vs `-19.23 nm` | Global index shift — dielectric-mode QL stores more energy in Si core |
+| **`offset_y`** (lateral jitter) | `0.0000` | `0.0000` | — | `0` (1st order) | Exact 1st-order zero by `Y` mirror symmetry; second-order in FDTD |
+
+- **Next:** CRN FDTD disorder ensembles (`e4_colab.yaml`) to verify PT-vs-FDTD slope/corr (`pt_check`) and measure second-order disorder radiation loss `C_Minkov` (`<1/Q - 1/Q_nom> = C sigma^2`), queued automatically behind `E3c`.
+
 ## Open issues (owner: the next person to touch the code)
 
 1. ~~The E3 report keys by design only.~~ Fixed in `175db31` (keyed by cell L plus design).
@@ -399,7 +414,7 @@ Combined with the `Nside = 20, 30` `ssh_graded` results from `modal_volume_2026-
 5. ~~Fabrication-margin grid.~~ Done in E2b (r >= 50 nm with a margin of at least 10 nm exists).
 6. ~~`tpc_plan._gonogo_e3` `q_rad_plateau` grouping & `T_harm` selection.~~ Fixed in `tpc_plan.py` (prefers longest `T_harm` per `(variant, res)` and groups `quan_loncar` by `(cell, design, mode_type, n_taper)`).
 7. ~~`run_local.py` auto-loading of `research/results/colab_*`.~~ Fixed in `run_local.py`.
-8. E4 sensitivities by perturbation theory (`sens3d`) & CRN FDTD disorder ensembles (`e4_colab.yaml`): in progress on Colab (`quan_loncar[diel, n20]` `sens3d` done: `dlam/dbias = -2.864 nm/nm`, `radius = 0.706 nm/nm`, `position_x = 0.120 nm/nm`; `ssh_graded[Nside=70]` `sens3d` running).
+8. E4 sensitivities by perturbation theory (`sens3d`, `res 29`): **DONE** (`quan_loncar[diel, n20]` vs `ssh_graded[Nside=70]`). CRN FDTD disorder ensembles (`e4_colab.yaml`) queued after `E3c` to measure second-order disorder loss (`C_Minkov`) and `pt_check`.
 9. E5 ring closure (`e5_colab.yaml`: `R = 5, 8 um` supercells at `res 29` + `R = 5 um` full 3D ring at `res 23`): queued after `E3c`/`E4`.
 
 ## Changelog
