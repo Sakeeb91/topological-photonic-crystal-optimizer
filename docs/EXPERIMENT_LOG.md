@@ -62,7 +62,7 @@ Run order: E0, E1, E2, E3, then E4 and E5. Each entry point accepts `--dry-run` 
 
 ---
 
-## Status at a glance (2026-11-05)
+## Status at a glance (2026-12-09)
 
 | Exp | Purpose | Code commit | Jobs | Est. cost | Verdict |
 |---|---|---|---|---|---|
@@ -74,8 +74,10 @@ Run order: E0, E1, E2, E3, then E4 and E5. Each entry point accepts `--dry-run` 
 | E3-probe-60 | Same at res 60 | `d3966b7` | 2 | ~$18 (old model) | **stopped** at about 40 min to respect the budget; no results |
 | E2b | Si 220 cells with larger holes (r/L 0.12-0.15, delta 0.02-0.10) | `175db31` | 40 | ~$0.06 | **go**: 37 fab-ok cells, several with r >= 50 nm and margin >= 10 nm |
 | E3-bighole | E3 stage-1 scan on the best cell with r >= 50 nm and margin >= 10 nm (A/B/tanh at Nside 20/30/40; QL period_scale scan) | `175db31` | 16 | ~$8.9 (old model); about $2.7 actual | **no-go**: still mirror-limited at Nside 40; walls within 0.2-3.2 nm of 1547 nm; localization length about 6 um |
+| E3-v2 | Graded-mirror SSH (`Nside 20/30`) + tuned linear-taper QL control (`res 29`) | `f01de21` / `205d7c9` | 7 | ~$1.01 actual ($7.64 cum. Modal) | **no-go**: SSH mirror-limited (`Q_ax <= 6.6e3`), linear-taper QL radiation-limited (`Q_rad = 3.6e3`) |
+| E3-colab-b1 | Fair `ql_recipe` controls (`air`/`dielectric` × `n_taper 20/30`, Pass 1+2) & `ssh_graded` `Nside 40/50/60` at `res 29` on Colab High-RAM CPU | `3e59567` (+ `e3_graded_scan.yaml`) | 11 | **$0 Modal** (`2.86 CU` Colab) | **no-go** (single res, Harminv `T_harm=1000` still climbing at `Q ~ 1e6`); **head-to-head comparable (`radiation`-limited)**: `ssh_graded[Nside=60]` `Q_rad = 1.24e6` (`Q_tot = 1.00e6`) beats best `ql_recipe[dielectric, n20]` `Q_rad = 3.52e5` by ~3.5× at `res 29` |
 
-**Budget:** at most $10 of Modal spend for the whole program (user, 2026-11-05). Measured spend after E3-bighole (22:28 UTC) was **$6.63** (`modal billing report`, apps `tpc-experiments` and `ssh-ring-smoke`), leaving $3.37. Nothing is running. `research/results/budget_guard.sh <app-id> [cap]` polls billing every 5 min and stops an app at the cap.
+**Budget:** at most $10 of Modal spend for the whole program (user, 2026-11-05). Measured Modal spend remains **$7.64** (no Modal runs since E3 v2). Batch 1 ran on Google Colab High-RAM CPU (`google-colab-cli`, `2.86 CU` of `1,624.77 CU`, `$0` Modal; verified `0` active sessions and `0.00 CU/hr` after termination). `research/results/budget_guard.sh <app-id> [cap]` polls billing every 5 min and stops an app at the cap.
 
 The costs in this table are the app's pre-run estimates. E3's actual wall times came in 2-4x shorter than estimated. Actual spend is shown on the Modal dashboard (workspace `sakeeb91`, app `tpc-experiments`).
 
@@ -309,24 +311,78 @@ What it shows:
 - **No topological-vs-trivial conclusion can be drawn yet.** The SSH walls are mirror-limited (Q_rad 1e5-5e5, Q_axial ≤ 6.6e3) and the control is radiation-limited (Q_rad 3.6e3). Each is limited by something different, and the control is not optimized.
 - **Next, for a fair control:** build a quadratic mirror-strength taper with n_taper 20-30 (Quan & Loncar, Opt. Express 19, 18529, 2011), tuned with the same `ql_period` search. Running it locally (`--local`) or on a free allocation keeps it inside the budget.
 
-**Budget status:** $7.62 of $10 used. No further Modal runs are planned under this cap. The remaining work (graded walls at Nside 40-60, the proper QL taper, E4 perturbation theory) should go to free compute (see the recommendations in the chat log: ACCESS / Alliance / GCP research credits, Kaggle or local for light jobs) or wait for a budget decision.
+**Budget status:** $7.64 of $10 Modal cap used; no further Modal runs are planned under this cap. Batch 1 moved to Google Colab High-RAM CPU (`$0` Modal).
+
+## E3 Batch 1 (Colab High-RAM CPU): deterministic Quan-Loncar controls & `ssh_graded` Nside 40-60 (`3e59567`, 2026-12-09)
+
+- **Manifests:** `research/modal/manifests/e3.yaml` (Pass 1 + Pass 2 for `ql_recipe` / `quan_loncar`) and `research/modal/manifests/e3_graded_scan.yaml` (archived at `research/results/manifests/e3_graded_scan.yaml`).
+- **Results & logs:** `research/results/colab_2026-12-09/E3/` (11 JSON files: 4 `ql_recipe` + 7 `nanobeam3d`); logs `research/results/logs/e3_colab_ql.log` and `research/results/logs/e3_colab_graded.log`.
+- **Compute & calibration (`$0` Modal, `2.86 CU` Colab):**
+  - Pinned stack on both VMs (`micromamba`, `conda-forge`): `python=3.11.18`, `pymeep=1.35.0=mpi_mpich*`, `mpb=1.12.0=mpi_mpich*`, `mpich=4.3.2`, `numpy=2.4.6`, `scipy=1.17.1`, `h5py=3.16.0`, `pyyaml`, with `OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `HYDRA_LAUNCHER=fork`, `MPLBACKEND=Agg`.
+  - Session `tpc-ql`: `AMD EPYC 7B12`, 8 vCPUs (4 physical cores × 2 SMT), 50.99 GiB RAM. MPI scaling benchmark (`Nside=12, res=20, T_harm=40`): **`-np 4` = 87.2 s (`8.62 ns/vox_step`)** vs `-np 8` = 99.2 s (`9.76 ns/vox_step`). Ran at `-np 4` (`31.7-34.8` core-ns/vox-step on full `res 29` jobs).
+  - Session `tpc-graded`: `Intel Xeon @ 2.20 GHz`, 8 vCPUs (4 physical cores × 2 SMT), 50.99 GiB RAM. MPI scaling benchmark: **`-np 4` = 140.9 s (`13.95 ns/vox_step`)** vs `-np 8` = 147.9 s (`14.58 ns/vox_step`). Ran at `-np 4` (`44.4-47.4` core-ns/vox-step on full `res 29` jobs).
+  - Live burn rate: `0.52 CU/hr` with 2 active High-RAM CPU sessions (`0.26 CU/hr` per VM). Balance: `1,624.77 → 1,621.91 CU` (**`2.86 CU`** consumed total). Both VMs stopped immediately on completion (`colab sessions`: 0 active; `colab usage`: `0.00/hr`).
+
+### Pass 1: deterministic Quan-Loncar recipes (`ql_recipe`, MPB `res 32`, `margin_nm 5`)
+
+All 4 recipes converged onto `1547.08 nm` with `fab_ok = true` and interior `gamma(r)` peaks:
+
+| Mode | `n_taper` | Period (nm) | `r_center → r_end` (nm) | `gamma_max` | Centre edge (nm) | Wall (s) | Key |
+|---|---|---|---|---|---|---|---|
+| air | 20 | 461.62 | 96.9 → 141.9 | 0.1292 | 1547.08 | 58.2 | `fde1ee7db8` |
+| air | 30 | 461.62 | 96.9 → 141.9 | 0.1292 | 1547.08 | 62.8 | `4b8807fb40` |
+| dielectric | 20 | 357.35 | 107.2 → 80.9 | 0.0675 | 1547.08 | 20.1 | `20e3440346` |
+| dielectric | 30 | 357.35 | 107.2 → 80.9 | 0.0675 | 1547.08 | 24.0 | `9b34812cfc` |
+
+### Pass 2 & graded-mirror scan: 3D `nanobeam3d` at common `res 29` (`T_harm = 1000`, `flux = true`)
+
+Combined with the `Nside = 20, 30` `ssh_graded` results from `modal_volume_2026-11-05`:
+
+| Design | Variant | `Q_total` | `Q_rad` | `Q_axial` | `Q_ax / Q_rad` | `lambda` (nm) | Detuning (nm) | `dQ_half` | `Q/(pi f T)` | `limited_by` | Wall (min) | Key |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `quan_loncar` | `dielectric, n20, nmir15` | 3.52e5 | **3.52e5** | 3.19e9 | 9.07e3 | 1561.92 | +14.92 | 10.5% | 175 | radiation | 62.4 | `9a18cee9d6` |
+| `quan_loncar` | `dielectric, n30, nmir15` | 3.00e5 | 3.00e5 | 7.73e10 | 2.58e5 | 1560.25 | +13.25 | 32.4% | 149 | radiation | 76.1 | `eeec2c1d7c` |
+| `quan_loncar` | `air, n20, nmir15` | 2.84e4 | 2.84e4 | 2.39e7 | 8.40e2 | 1545.48 | -1.52 | 1.2% | 14.0 | radiation | 76.1 | `c18be9cb40` |
+| `quan_loncar` | `air, n30, nmir15` | 6.28e4 | 6.29e4 | 1.47e8 | 2.33e3 | 1548.12 | +1.12 | 39.3% | 31.0 | radiation | 89.6 | `43fc84ace1` |
+| `ssh_graded` | `Nside=20` (Modal v2) | 787 | 1.98e5 | 790 | 0.0040 | 1541.7 | -5.3 | 0.2% | 0.4 | mirror | — | `42a8b33660` |
+| `ssh_graded` | `Nside=30` (Modal v2) | 6.48e3 | 5.54e5 | 6.55e3 | 0.0118 | 1542.10 | -4.90 | 0.3% | 3.2 | mirror | 16.4 | `698b243b12` |
+| `ssh_graded` | `Nside=40` | 4.94e4 | 7.36e5 | 5.29e4 | 0.0719 | 1542.14 | -4.86 | 1.6% | 24.2 | mirror | 102.4 | `a2954c418b` |
+| `ssh_graded` | `Nside=50` | 3.26e5 | 9.35e5 | 5.00e5 | 0.535 | 1542.14 | -4.86 | 15.4% | 160 | mirror | 118.9 | `f7653abb19` |
+| `ssh_graded` | `Nside=60` | **1.00e6** | **1.24e6** | 5.22e6 | **4.22** | 1542.14 | -4.86 | **46.3%** | **491** | **radiation** | 138.5 | `c352c5f5e6` |
+
+### `tpc_plan.gonogo("E3", ...)` verdict & honest physics assessment
+
+- **Overall `E3` verdict (52 combined rows): `go = false`.**
+  - **Loss channels (`comparison.limited_by`):** `ssh_graded` (`radiation`), `quan_loncar` (`radiation`), `ssh_A`/`ssh_B`/`ssh_tanh` (`mirror` at `Nside=40`). Across all 5 designs `comparable = false` because legacy uniform-mirror walls are still mirror-limited; on the **`ssh_graded` vs `ql_recipe` head-to-head subset**, `comparable = true` (both `radiation`-limited at `res 29`).
+  - **Mirror-limit rule (`Q_axial >= 10 * Q_rad`):** Met by all 4 `ql_recipe` controls (`Q_ax / Q_rad = 840` to `2.58e5`). For `ssh_graded[Nside=60]`, `Q_axial / Q_rad = 4.22` (`frac_rad = 80.9%`), so it is radiation-limited (`limited_by = "radiation"`) but misses the strict `10×` mirror-free criterion (`mirror_limited = true`). Since `Q_axial` grows `8.1–10.5×` per 10 periods (`xi ≈ 9.6 periods ≈ 3.66 um`), `Nside = 65–70` will cleanly pass `Q_axial >= 10 * Q_rad`.
+  - **`q_rad_plateau` (`<= 20%` across two longest `Nside`):** `L381.5nm|ssh_graded` gives `dQrad_rel = 24.4%` (`9.35e5 → 1.24e6` from `Nside 50 → 60`, `plateaued = false`). Physically, integrated radiated flux `P_rad` over `T_harm=1000` is completely flat (`124.4 → 126.0 → 126.2`, `+0.11%` from `50 → 60`), while the remaining `24.4%` apparent shift in `Q_rad` is coupled to Harminv's short-ringdown extrapolation (`Q_half = 5.37e5 → Q_full = 1.00e6`, `dQ_half = 46.3%`, `Q/(pi f T) = 491`).
+  - **Harminv ringdown caveat (both designs):** At `T_harm = 1000`, `Q_half → Q_full` is still climbing for `ssh_graded[Nside=60]` (`dQ_half = 46.3%`), `quan_loncar[dielectric, n30]` (`dQ_half = 32.4%`, `2.02e5 → 3.00e5`), and `quan_loncar[air, n30]` (`dQ_half = 39.3%`, `3.81e4 → 6.28e4`). Only `dielectric, n20` (`dQ_half = 10.5%`), `air, n20` (`1.2%`), and `ssh_graded[Nside<=40]` (`<= 1.6%`) are tightly resolved at `T_harm = 1000`.
+  - **Single-resolution caveat (`res 29`, `1.55 px/r_min`):** Not yet 3-resolution converged (`E3c` requires `>= 3` resolutions and `>= 2 px` on `r_min`).
+- **Preliminary head-to-head result (at `res 29`, common asymmetric `si220`/`sub` stack):**
+  - Replacing the old linear-taper QL control (`Q_rad = 3.6e3`) with the deterministic Quan-Loncar dielectric recipe raised `Q_rad` by **~98×** to **`3.52e5`** (`n_taper=20`, `28.7 um` beam, `+14.9 nm` detuning; air mode reached `6.29e4` at `n_taper=30`, `+1.1 nm` detuning).
+  - Even against this fair dielectric-mode Quan-Loncar control, **`ssh_graded` leads by ~2.1–3.5× on `Q_rad` at `res 29`**: `7.36e5` (tightly resolved at `Nside=40`, `dQ_half = 1.6%`), `9.35e5` (`Nside=50`, `dQ_half = 15.4%`), and `1.24e6` (`Nside=60`, `Q_tot = 1.00e6`, `dQ_half = 46.3%`, `-4.9 nm` detuning, `49.8 um` beam) — with a single clean isolated defect mode (`amp = 10.2`, vs closely spaced higher-order taper modes in `n_taper=30` QL).
+  - **Next (Batch 2):** (1) Confirm `ssh_graded[Nside=70]` (`Q_axial >= 10 * Q_rad`) and `quan_loncar[dielectric, n20/n30]` (with `edge_offset_nm ≈ -14` to land on `1547 nm`) at **`T_harm = 3000–4000`** so Harminv `dQ_half < 10%` on both `~1e6` cavities; (2) run 3-point resolution convergence (`E3c`: `res = 29, 38, 47`, i.e., `px_on_r = [1.5, 2.0, 2.5]`) on the winning pair; (3) once `E3c` passes `go = true`, run `E4` (`sens3d` perturbation theory + FDTD disorder ensembles) on `ssh_graded` vs `quan_loncar[dielectric]`.
 
 ## Open issues (owner: the next person to touch the code)
 
 1. ~~The E3 report keys by design only.~~ Fixed in `175db31` (keyed by cell L plus design).
-2. Retune the Quan-Loncar control. `period_scale` was added in `175db31`, but the 3-point scan in E3-bighole left the control 26-43 nm detuned. It needs a target-driven period search.
-3. Mirror length per design. The E3-bighole scan (Nside 20/30/40) is still mirror-limited, with xi ≈ 5.9 um. Next: Nside 60/80, or graded (stronger) mirrors; see the E3-bighole section.
-4. ~~Resolution policy.~~ `px_on_r` was added in `175db31`; gonogo needs at least 3 resolutions and at least 2 px on r_min.
+2. ~~Retune the Quan-Loncar control.~~ Done via `ql_recipe` (`3e59567`) and run in E3-colab-b1 (`dielectric` reaches `Q_rad = 3.52e5` at `+14.9 nm` detuning; add `edge_offset_nm: -14` in `E3c` to centre on `1547 nm`).
+3. Mirror length per design. `ssh_graded` reaches `limited_by = "radiation"` (`Q_ax / Q_rad = 4.22`) at `Nside=60`; bump to `Nside=70` (with `T_harm >= 3000`) to clear `Q_ax >= 10 * Q_rad` and check `q_rad_plateau <= 20%`. Legacy uniform walls (`A`/`B`/`tanh`) still need `Nside ~ 90` if compared directly.
+4. ~~Resolution policy.~~ `px_on_r` was added in `175db31`; gonogo needs at least 3 resolutions and at least 2 px on r_min (`E3c` next).
 5. ~~Fabrication-margin grid.~~ Done in E2b (r >= 50 nm with a margin of at least 10 nm exists).
-6. E4 sensitivities by perturbation theory (Johnson et al., PRE 65, 066611, 2002): **method ready, not run** (kernel `sens3d` on the Modal branch).
+6. `tpc_plan._gonogo_e3` `q_rad_plateau` groups by `(cell, design)` only, which conflates `quan_loncar` variants with different `n_taper` (e.g. `n_taper 20` vs `30` at the same `n_mirror 15`, or legacy `n_taper 10, n_mirror 25` vs `n_taper 30, n_mirror 15`). Key `q_rad_plateau` by `(cell, design, mode_type, n_taper)` so it only compares mirror-length scans of the same cavity.
+7. `run_local.py` only auto-loads `research/results/modal_volume_*`; include `research/results/colab_*` in `read_dirs` so future local/Colab stages reuse the Colab snapshot automatically.
+8. E4 sensitivities by perturbation theory (Johnson et al., PRE 65, 066611, 2002): **method ready, not run** (kernel `sens3d` on the Modal branch).
    - Gives d f/d r, d x and d y per hole, from one DFT pass. It can take the mode frequency from a matching E3 result.
    - Local validation (res 20, suspended SiN, non-overlapping holes): same sign as FDTD in 6/6 perturbations, with ratios 0.59-1.72. FDTD itself is nonlinear at 5 nm (+5/-5 nm radius gives +0.0067/-0.0050).
    - Results are identical at np 1/2/4, and within 3-6% with symmetry off. Overlapping-hole geometry breaks the sidewall integral (1.8x off).
    - Perturbation theory gives frequency statistics only. Disorder loss is second order, so Q statistics still need FDTD (a Minkov C fit, plus `pt_check`).
-   - Budget-sized E4 on the r = 53.5 nm cell: perturbation-theory only about $0.7; default N=1 at 10 nm about $1.8.
-7. E4 (disorder ensembles) waits until E3 is converged and the control is fair. Running E4 on the current settings would mostly measure numerical noise.
+   - Budget-sized E4 on the r = 53.5 nm cell: perturbation-theory only about $0.7; default N=1 at 10 nm about $1.8 (or ~1-2 CU on Colab High-RAM CPU).
+9. E4 (disorder ensembles) waits until `E3c` (3-resolution convergence + longer `T_harm`) confirms the `ssh_graded` vs `quan_loncar[dielectric]` `Q_rad` ordering.
 
 ## Changelog
+
+- **2026-12-09:** E3 Batch 1 run on Google Colab High-RAM CPU (`2.86 CU`, `$0` Modal; 11 jobs across 2 VMs, both terminated with `0.00 CU/hr` verified). Archived under `research/results/colab_2026-12-09/`, `research/results/manifests/e3_graded_scan.yaml`, and `research/results/logs/e3_colab_{ql,graded}.log`. `ssh_graded[Nside=60]` hit `Q_tot = 1.00e6`, `Q_rad = 1.24e6`, `Q_ax = 5.22e6` (`limited_by = radiation`), beating fair `ql_recipe` dielectric (`Q_rad = 3.52e5`) and air (`6.29e4`) controls at `res 29`; `E3c` 3-point resolution convergence with longer `T_harm` is next.
 
 - **2026-11-05:** E0-E3 run; probes launched; Volume snapshot and logs committed under `research/results/`.
 - **2026-11-05 (later):** the `--budget-usd` guard and `spend` entry point were added on the Modal branch (`c928eb3`). Tested live, `spend` read **$0.00 against a true $6.63**:

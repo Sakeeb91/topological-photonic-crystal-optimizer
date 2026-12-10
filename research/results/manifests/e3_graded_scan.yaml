@@ -1,0 +1,15 @@
+# E3 graded-mirror scan (Nside = 40, 50, 60 at res 29) on the E2b big-hole cell.
+# Extends the Nside = [20, 30] ssh_graded runs in e3.yaml to find where Q_axial >= 10 Q_rad
+# and check whether Q_rad plateaus within 20% (tpc_plan.gonogo q_rad_plateau).
+experiment: E3
+kind: nanobeam
+select: {from: E2, platform: si220, clad: sub, top_k: 1, rank_by: gap_mid_ratio,
+         min_r_nm: 50, min_margin_nm: 10,      # the E2b big-hole cell
+         require: [fab_ok, gap_contains_target, below_lightline]}
+df_gap_multiple: 3.0
+df_min_rel: 0.03
+px_on_r: [1.5]           # res = ceil(1.5 / 0.053408) = 29, matching e3.yaml
+designs:
+  - {kind: ssh_graded, name: ssh_graded, delta_wall: 0.0, delta_mirror: max, mirror_margin_nm: 5, M: 4,
+     Nside: [40, 50, 60]}
+sim: {T_harm: 1000, nfreq: 101, flux: true}
