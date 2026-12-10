@@ -1,0 +1,96 @@
+=== PASS 1/2 ===
+[19:35:11] Pass manifest=e4_colab.yaml total=72 done=71 todo=1 np=4
+  TODO cbb2f9cb6a4df415c689 ql_recipe ql_recipe|dielectric|n20 vox_red=0.000e+00
+[19:35:11] START (1/1) cbb2f9cb6a4df415c689 ql_recipe ql_recipe|dielectric|n20
+[19:35:41] DONE (1/1) {"key": "cbb2f9cb6a4df415c689", "kernel": "ql_recipe", "tag": "ql_recipe|dielectric|n20", "status": "ok", "wall_s": 30.23, "rel_path": "E4/ql_recipe/cbb2f9cb6a4df415c689.json", "period": 0.35113822222950747, "r_center": 0.10534146666885223, "r_end": 0.07976275151654233, "gamma_max": 0.06710803850607766, "converged": true, "fab_ok": true}
+=== PASS 2/2 ===
+[19:35:41] Pass manifest=e4_colab.yaml total=106 done=105 todo=1 np=4
+  TODO 59ad49b5d17fec6d6361 sens3d quan_loncar[n_taper=20]|res29|sens vox_red=5.917e+06
+[19:35:41] START (1/1) 59ad49b5d17fec6d6361 sens3d quan_loncar[n_taper=20]|res29|sens
+[19:36:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=1.0m
+[19:37:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=2.0m
+[19:38:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=3.0m
+[19:39:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=4.0m
+[19:40:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=5.0m
+[19:41:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=6.0m
+[19:42:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=7.0m
+[19:43:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=8.0m
+[19:44:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=9.0m
+[19:45:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=10.0m
+[19:46:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=11.0m
+[19:47:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=12.0m
+[19:48:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=13.0m
+[19:49:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=14.0m
+[19:50:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=15.0m
+[19:51:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=16.0m
+[19:52:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=17.0m
+[19:53:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=18.0m
+[19:54:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=19.0m
+[19:55:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=20.0m
+[19:56:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=21.0m
+[19:57:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=22.0m
+[19:58:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=23.0m
+[19:59:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=24.0m
+[20:00:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=25.0m
+[20:01:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=26.0m
+[20:02:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=27.0m
+[20:03:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=28.0m
+[20:04:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=29.0m
+[20:05:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=30.0m
+[20:06:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=31.0m
+[20:07:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=32.0m
+[20:08:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=33.0m
+[20:09:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=34.0m
+[20:10:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=35.0m
+[20:11:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=36.0m
+[20:12:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=37.0m
+[20:13:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=38.0m
+[20:14:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=39.0m
+[20:15:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=40.0m
+[20:16:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=41.0m
+[20:17:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=42.0m
+[20:18:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=43.0m
+[20:19:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=44.0m
+[20:20:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=45.0m
+[20:21:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=46.0m
+[20:22:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=47.0m
+[20:23:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=48.0m
+[20:24:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=49.0m
+[20:25:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=50.0m
+[20:26:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=51.0m
+[20:27:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=52.0m
+[20:28:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=53.0m
+[20:29:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=54.0m
+[20:30:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=55.0m
+[20:31:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=56.0m
+[20:32:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=57.0m
+[20:33:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=58.0m
+[20:34:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=59.0m
+[20:35:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=60.0m
+[20:36:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=61.0m
+[20:37:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=62.0m
+[20:38:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=63.0m
+[20:39:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=64.0m
+[20:40:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=65.0m
+[20:41:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=66.0m
+[20:42:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=67.0m
+[20:43:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=68.0m
+[20:44:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=69.0m
+[20:45:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=70.0m
+[20:46:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=71.0m
+[20:47:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=72.0m
+[20:48:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=73.0m
+[20:49:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=74.0m
+[20:50:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=75.0m
+[20:51:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=76.0m
+[20:52:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=77.0m
+[20:53:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=78.0m
+[20:54:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=79.0m
+[20:55:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=80.0m
+[20:56:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=81.0m
+[20:57:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=82.0m
+[20:58:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=83.0m
+[20:59:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=84.0m
+[21:00:41] HEARTBEAT 59ad49b5d17fec6d6361 quan_loncar[n_taper=20]|res29|sens elapsed=85.0m
+[21:01:28] DONE (1/1) {"key": "59ad49b5d17fec6d6361", "kernel": "sens3d", "tag": "quan_loncar[n_taper=20]|res29|sens", "status": "ok", "wall_s": 5147.19, "rel_path": "E4/sens3d/59ad49b5d17fec6d6361.json", "lam0_um": 1.5481913892617707, "dlam_dbias_nm_per_nm": -2.86404827178267, "pass1_skipped": null, "nholes": 70}
+=== ALL PASSES COMPLETE ===

@@ -140,7 +140,11 @@ def main(argv=None):
     man = P.load_manifest(a.manifest or exp)
     if a.n and man.get("ensemble"):
         man["ensemble"]["N"] = a.n
-    read_dirs = [a.out] + sorted(glob.glob(os.path.join(REPO, "research", "results", "modal_volume_*")), reverse=True)
+    read_dirs = (
+        [a.out]
+        + sorted(glob.glob(os.path.join(REPO, "research", "results", "colab_*")), reverse=True)
+        + sorted(glob.glob(os.path.join(REPO, "research", "results", "modal_volume_*")), reverse=True)
+    )
     jobs = P.expand(man, make_loader(read_dirs))
     done = existing_keys(read_dirs, man["experiment"])
     todo = [j for j in jobs if j["key"] not in done]

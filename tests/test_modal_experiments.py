@@ -485,3 +485,20 @@ def test_e3_snapshot_flags_mixed_channels():
     # SSH walls mirror-limited at Nside 40 vs the radiation-limited tuned control (Q_axial/Q_rad ~ 1300)
     assert g["comparison"]["limited_by"]["quan_loncar"] == "radiation"
     assert g["comparison"]["limited_by"]["ssh_A"] == "mirror" and g["comparison"]["comparable"] is False
+
+
+def test_e3_gonogo_prefers_longer_tharm_and_separates_ql_taper_plateau():
+    d = dict(kind="ssh_graded", L=0.3815, r=0.0534, Nside=60, M=4.0, delta_wall=0.0, delta_mirror=0.09923)
+    r_short = dict(_nb(d, 29, 1.24e6, 5.2e6, 1.5421, name="ssh_graded[Nside=60]"), T_harm=1000)
+    r_long = dict(_nb(d, 29, 1.05e6, 5.5e6, 1.5421, name="ssh_graded[Nside=60]"), T_harm=3000)
+    # Longest T_harm wins regardless of input order
+    for order in ([r_short, r_long], [r_long, r_short]):
+        g = P.gonogo("E3", order)
+        v = next(iter(g["variants"].values()))
+        assert v["by_res"][29]["T_harm"] == 3000 and v["by_res"][29]["Q_rad"] == pytest.approx(1.05e6)
+    # QL variants with different n_taper at the same n_mirror must not be compared as a mirror-length plateau
+    ql20 = dict(kind="quan_loncar", period=0.3574, radii=[0.107, 0.081], mode_type="dielectric", n_taper=20, n_mirror=15)
+    ql30 = dict(kind="quan_loncar", period=0.3574, radii=[0.107, 0.081], mode_type="dielectric", n_taper=30, n_mirror=15)
+    gq = P.gonogo("E3", [_nb(ql20, 29, 3.5e5, 3e9, 1.5619, name="quan_loncar[mode_type=dielectric,n_taper=20]"),
+                         _nb(ql30, 29, 3.0e5, 7e10, 1.5602, name="quan_loncar[mode_type=dielectric,n_taper=30]")])
+    assert gq["q_rad_plateau"] == {}

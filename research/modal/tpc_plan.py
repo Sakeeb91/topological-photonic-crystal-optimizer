@@ -737,11 +737,14 @@ def _gonogo_e3(rows, ok, ref, target_um: float = 1.547, mirror_ratio: float = 10
         key = f"{_cell_key(d)}|{name}|" + ",".join(f"{k}={v}" for k, v in sorted(var.items()) if k != "kind")
         pm = (r.get("convergence") or {}).get("primary") or {}
         g = groups.setdefault(key, dict(cell=_cell_key(d), design=name.split("[")[0], variant=name, by_res={},
-                                        nside=d.get("Nside", d.get("n_mirror"))))
+                                        nside=d.get("Nside", d.get("n_mirror")),
+                                        plateau_sub=(d.get("mode_type"), d.get("n_taper")) if d.get("kind") == "quan_loncar" else None))
         rmin = min(h["r"] for h in G.build_design(d))
-        g["by_res"][r["res"]] = dict(Q_total=r.get("Q_total"), Q_rad=r.get("Q_rad"), Q_axial=r.get("Q_axial"),
-                                     lam_um=pm.get("lam_um"), px_on_rmin=rmin * r["res"], T_harm=r.get("T_harm"),
-                                     window_um=[1 / (r["fcen"] + r["df"] / 2), 1 / (r["fcen"] - r["df"] / 2)])
+        prev = g["by_res"].get(r["res"])
+        if prev is None or (r.get("T_harm") or 0) >= (prev.get("T_harm") or 0):
+            g["by_res"][r["res"]] = dict(Q_total=r.get("Q_total"), Q_rad=r.get("Q_rad"), Q_axial=r.get("Q_axial"),
+                                         lam_um=pm.get("lam_um"), px_on_rmin=rmin * r["res"], T_harm=r.get("T_harm"),
+                                         window_um=[1 / (r["fcen"] + r["df"] / 2), 1 / (r["fcen"] - r["df"] / 2)])
     for key, g in groups.items():
         rs = sorted(g["by_res"])
         top = g["by_res"][rs[-1]]
@@ -770,21 +773,24 @@ def _gonogo_e3(rows, ok, ref, target_um: float = 1.547, mirror_ratio: float = 10
     plateau = {}
     fam: dict[tuple, list] = {}
     for g in groups.values():
-        fam.setdefault((g["cell"], g["design"]), []).append(g)
-    for (c, dname), gs in fam.items():
+        fam.setdefault((g["cell"], g["design"], g.get("plateau_sub")), []).append(g)
+    for (c, dname, psub), gs in fam.items():
         gs = [g for g in gs if g["nside"] is not None]
         if len(gs) < 2:
             continue
         gs.sort(key=lambda g: g["nside"])
         g1, g2 = gs[-2], gs[-1]
+        if g1["nside"] == g2["nside"]:
+            continue
         common = sorted(set(g1["by_res"]) & set(g2["by_res"]))
         if not common:
             continue
         q1, q2 = g1["by_res"][common[-1]]["Q_rad"], g2["by_res"][common[-1]]["Q_rad"]
         if q1 and q2:
             ch = abs(q2 - q1) / q2
-            plateau[f"{c}|{dname}"] = dict(nside=[g1["nside"], g2["nside"]], res=common[-1], Q_rad=[q1, q2],
-                                           dQrad_rel=ch, plateaued=ch <= 0.2)
+            pkey = f"{c}|{dname}" if psub is None else f"{c}|{dname}|mode={psub[0]},n_taper={psub[1]}"
+            plateau[pkey] = dict(nside=[g1["nside"], g2["nside"]], res=common[-1], Q_rad=[q1, q2],
+                                 dQrad_rel=ch, plateaued=ch <= 0.2)
             for g in gs:
                 g["q_rad_plateaued"] = ch <= 0.2
                 if ch > 0.2:
