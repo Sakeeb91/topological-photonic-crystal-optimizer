@@ -1,9 +1,11 @@
 # E3c (Colab 3-point resolution convergence on the E2b cell):
 # Winning mirror-free ssh_graded (Nside=70, Q_ax/Q_rad=33.6, Q_rad plateau 0.47%) vs
 # retuned deterministic dielectric Quan-Loncar control (edge_offset_nm=-14.0).
-# Three evenly spaced resolutions: res = [29, 36, 43] (+7 px/um each step; 1.55 / 1.92 / 2.30 px
-# on r_min = 53.4 nm -> satisfies >= 2.0 px/r_min at top res while keeping the heaviest 3D job
-# ~17.7 h on 4-core Colab High-RAM CPU, safely below the 24 h session cap).
+# Three screened-stable resolutions: res = [29, 38, 40] (1.55 / 2.03 / 2.14 px on r_min = 53.4 nm;
+# stability-screened across 36-46 with eps_averaging=True: res=36, 42, 43, 44 trigger MEEP's
+# high-contrast subpixel-averaging instability on curved Si/air hole edges regardless of Courant,
+# while res=29, 38, 40 are stable on both ssh_graded and quan_loncar and complete in 10.9-13.4 h
+# on 4-core Colab High-RAM CPU with >10 h margin below the 24 h session cap).
 # T_harm = 1500 resolves Q to within 3.7-7.4% (verified from Batch 2A Q_half vs Q_full at T=3000).
 experiment: E3
 kind: nanobeam
@@ -12,7 +14,7 @@ select: {from: E2, platform: si220, clad: sub, top_k: 1, rank_by: gap_mid_ratio,
          require: [fab_ok, gap_contains_target, below_lightline]}
 df_gap_multiple: 3.0
 df_min_rel: 0.03
-res: [29, 36, 43]
+res: [29, 38, 40]
 designs:
   - {kind: ssh_graded, name: ssh_graded, delta_wall: 0.0, delta_mirror: max, mirror_margin_nm: 5, M: 4,
      Nside: [70]}
