@@ -1,0 +1,31 @@
+# E4 Stage 2 (Colab): First-order shifting-boundary perturbation theory (sens3d)
+# plus matched CRN FDTD disorder ensembles on the E2b cell (res 29).
+# Uses pt.mode_from: E3 so sens3d reuses converged Batch 2A T_harm=3000 mode frequencies (1-pass).
+# Note: ensemble.N is set to 4 at sigma = 5 and 10 nm (override via runner filters per wave:
+# Wave A runs --filter-kernel ql_recipe,sens3d; Wave B runs CRN FDTD disorder ensembles).
+experiment: E4
+kind: nanobeam
+select: {from: E2, platform: si220, clad: sub, top_k: 1, rank_by: gap_mid_ratio,
+         min_r_nm: 50, min_margin_nm: 10,
+         require: [fab_ok, gap_contains_target, below_lightline]}
+df_gap_multiple: 3.0
+df_min_rel: 0.03
+res: [29]
+designs:
+  - {kind: ssh_graded, name: ssh_graded, delta_wall: 0.0, delta_mirror: max, mirror_margin_nm: 5, M: 4,
+     Nside: [60, 70]}
+  - {kind: quan_loncar, name: quan_loncar, recipe: true, mode_type: dielectric, n_taper: [20, 30],
+     n_mirror: 15, margin_nm: 5, edge_offset_nm: -14.0, tune_res: 32}
+pt:
+  mode_from: E3
+  sigmas_nm: [1, 2, 3, 5, 10]
+  n_draws: 2000
+  seed: 2026
+  n_theta: 32
+  n_z: 8
+ensemble:
+  N: 4
+  seed: 2026
+  sigmas_nm: [5, 10]
+  classes: [radius, position_x, offset_y, cd_bias]
+sim: {T_harm: 400, nfreq: 101, flux: true}

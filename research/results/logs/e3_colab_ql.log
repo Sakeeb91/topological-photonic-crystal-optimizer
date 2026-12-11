@@ -1,0 +1,29 @@
+=== PASS 1/2 ===
+[17:57:35] Pass manifest=e3.yaml total=17 done=13 todo=4 np=4
+  TODO fde1ee7db8e7825c595f ql_recipe ql_recipe|air|n20 vox_red=0.000e+00
+  TODO 4b8807fb4063b46e6cf7 ql_recipe ql_recipe|air|n30 vox_red=0.000e+00
+  TODO 20e3440346537c515912 ql_recipe ql_recipe|dielectric|n20 vox_red=0.000e+00
+  TODO 9b34812cfcead9cf0484 ql_recipe ql_recipe|dielectric|n30 vox_red=0.000e+00
+[17:57:35] START (1/4) fde1ee7db8e7825c595f ql_recipe ql_recipe|air|n20
+[17:58:33] DONE (1/4) {"key": "fde1ee7db8e7825c595f", "kernel": "ql_recipe", "tag": "ql_recipe|air|n20", "status": "ok", "wall_s": 58.19, "rel_path": "E3/ql_recipe/fde1ee7db8e7825c595f.json", "period": 0.4616202961476136, "r_center": 0.09694026219099884, "r_end": 0.141881119410457, "gamma_max": 0.12921077461287525, "converged": true, "fab_ok": true}
+[17:58:33] START (2/4) 4b8807fb4063b46e6cf7 ql_recipe ql_recipe|air|n30
+[17:59:36] DONE (2/4) {"key": "4b8807fb4063b46e6cf7", "kernel": "ql_recipe", "tag": "ql_recipe|air|n30", "status": "ok", "wall_s": 62.82, "rel_path": "E3/ql_recipe/4b8807fb4063b46e6cf7.json", "period": 0.46162030109327157, "r_center": 0.09694026322958703, "r_end": 0.1418811211009728, "gamma_max": 0.12921076308115967, "converged": true, "fab_ok": true}
+[17:59:36] START (3/4) 20e3440346537c515912 ql_recipe ql_recipe|dielectric|n20
+[17:59:56] DONE (3/4) {"key": "20e3440346537c515912", "kernel": "ql_recipe", "tag": "ql_recipe|dielectric|n20", "status": "ok", "wall_s": 20.05, "rel_path": "E3/ql_recipe/20e3440346537c515912.json", "period": 0.3573519615587024, "r_center": 0.10720558846761072, "r_end": 0.080949010843025, "gamma_max": 0.0675004298539287, "converged": true, "fab_ok": true}
+[17:59:56] START (4/4) 9b34812cfcead9cf0484 ql_recipe ql_recipe|dielectric|n30
+[18:00:20] DONE (4/4) {"key": "9b34812cfcead9cf0484", "kernel": "ql_recipe", "tag": "ql_recipe|dielectric|n30", "status": "ok", "wall_s": 24.03, "rel_path": "E3/ql_recipe/9b34812cfcead9cf0484.json", "period": 0.3573519561956289, "r_center": 0.10720558685868865, "r_end": 0.0809490098191655, "gamma_max": 0.06750042472351347, "converged": true, "fab_ok": true}
+=== PASS 2/2 ===
+[18:00:20] Pass manifest=e3.yaml total=21 done=17 todo=4 np=4
+  TODO 9a18cee9d60558dec1d4 nanobeam3d quan_loncar[mode_type=dielectric,n_taper=20]|res29|nominal vox_red=6.007e+06
+  TODO eeec2c1d7c53a52a29ee nanobeam3d quan_loncar[mode_type=dielectric,n_taper=30]|res29|nominal vox_red=7.505e+06
+  TODO c18be9cb408f88129926 nanobeam3d quan_loncar[mode_type=air,n_taper=20]|res29|nominal vox_red=7.515e+06
+  TODO 43fc84ace15cb662cd38 nanobeam3d quan_loncar[mode_type=air,n_taper=30]|res29|nominal vox_red=9.451e+06
+[18:00:20] START (1/4) 9a18cee9d60558dec1d4 nanobeam3d quan_loncar[mode_type=dielectric,n_taper=20]|res29|nominal
+[19:02:46] DONE (1/4) {"key": "9a18cee9d60558dec1d4", "kernel": "nanobeam3d", "tag": "quan_loncar[mode_type=dielectric,n_taper=20]|res29|nominal", "status": "ok", "wall_s": 3746.17, "rel_path": "E3/nanobeam3d/9a18cee9d60558dec1d4.json", "Q_total": 351512.7064033894, "Q_rad": 351551.4668229311, "Q_axial": 3188170019.9371443, "lam_um": 1.5619197133131935, "ns_core": 34.77478343184552}
+[19:02:46] START (2/4) eeec2c1d7c53a52a29ee nanobeam3d quan_loncar[mode_type=dielectric,n_taper=30]|res29|nominal
+[20:18:50] DONE (2/4) {"key": "eeec2c1d7c53a52a29ee", "kernel": "nanobeam3d", "tag": "quan_loncar[mode_type=dielectric,n_taper=30]|res29|nominal", "status": "ok", "wall_s": 4563.97, "rel_path": "E3/nanobeam3d/eeec2c1d7c53a52a29ee.json", "Q_total": 299566.5192544915, "Q_rad": 299567.6802400824, "Q_axial": 77296779525.45293, "lam_um": 1.5602543509946725, "ns_core": 33.912734700013985}
+[20:18:50] START (3/4) c18be9cb408f88129926 nanobeam3d quan_loncar[mode_type=air,n_taper=20]|res29|nominal
+[21:34:54] DONE (3/4) {"key": "c18be9cb408f88129926", "kernel": "nanobeam3d", "tag": "quan_loncar[mode_type=air,n_taper=20]|res29|nominal", "status": "ok", "wall_s": 4563.99, "rel_path": "E3/nanobeam3d/c18be9cb408f88129926.json", "Q_total": 28406.388894268002, "Q_rad": 28440.21982736404, "Q_axial": 23880037.31263489, "lam_um": 1.5454834901359886, "ns_core": 33.86822627554051}
+[21:34:54] START (4/4) 43fc84ace15cb662cd38 nanobeam3d quan_loncar[mode_type=air,n_taper=30]|res29|nominal
+[23:04:30] DONE (4/4) {"key": "43fc84ace15cb662cd38", "kernel": "nanobeam3d", "tag": "quan_loncar[mode_type=air,n_taper=30]|res29|nominal", "status": "ok", "wall_s": 5375.91, "rel_path": "E3/nanobeam3d/43fc84ace15cb662cd38.json", "Q_total": 62830.900556817214, "Q_rad": 62857.83741463942, "Q_axial": 146617491.835306, "lam_um": 1.5481171946243206, "ns_core": 31.725286625639033}
+=== ALL PASSES COMPLETE ===
