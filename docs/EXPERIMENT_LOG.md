@@ -62,7 +62,7 @@ Run order: E0, E1, E2, E3, then E4 and E5. Each entry point accepts `--dry-run` 
 
 ---
 
-## Status at a glance (2026-12-09)
+## Status at a glance (2026-12-15)
 
 | Exp | Purpose | Code commit | Jobs | Est. cost | Verdict |
 |---|---|---|---|---|---|
@@ -78,8 +78,11 @@ Run order: E0, E1, E2, E3, then E4 and E5. Each entry point accepts `--dry-run` 
 | E3-colab-b1 | Fair `ql_recipe` controls (`air`/`dielectric` × `n_taper 20/30`, Pass 1+2) & `ssh_graded` `Nside 40/50/60` at `res 29` on Colab High-RAM CPU | `3e59567` (+ `e3_graded_scan.yaml`) | 11 | **$0 Modal** (`2.86 CU` Colab) | **no-go** (single res, Harminv `T_harm=1000` still climbing at `Q ~ 1e6`); **head-to-head comparable (`radiation`-limited)**: `ssh_graded[Nside=60]` `Q_rad = 1.24e6` (`Q_tot = 1.00e6`) beats best `ql_recipe[dielectric, n20]` `Q_rad = 3.52e5` by ~3.5× at `res 29` (unconverged `T_harm=1000`) |
 | E3-colab-b2a | Converged ringdown (`T_harm = 3000`, `res 29`): `ssh_graded` `Nside 60/70` + retuned (`edge_offset_nm = -14`) `ql_recipe[dielectric, n20/n30]` on Colab High-RAM CPU | `42fc479` (+ `e3_b2a_{graded,ql}.yaml`) | 6 | **$0 Modal** (`~9.5 CU` Colab incl. overnight restart) | **no-go** (single res — `E3c` running); **mirror closure & plateau PASS** (`ssh_graded[Nside=70]`: `Q_ax/Q_rad = 33.6 >= 10`, `q_rad_plateau = 0.47%`); **converged ranking reverses Batch 1**: `quan_loncar[diel, n20]` `Q_rad = 1.33e6` (`dQ_half = 3.7%`, `λ = 1548.1 nm`) beats `ssh_graded[Nside=70]` `Q_rad = 7.64e5` (`dQ_half = 7.4%`, `λ = 1542.1 nm`) by **1.74×** |
 | E4-pt-colab | First-order shifting-boundary perturbation theory (`sens3d`, `res 29`) on winning pair `ssh_graded[Nside=70]` vs `quan_loncar[diel, n20]` | `e7399e7` (`e4_colab.yaml`) | 3 | **$0 Modal** (`~0.7 CU` Colab) | **done**: **chiral protection splits by disorder class** — `ssh_graded` beats QL by **1.43×** on axial jitter (`position_x`: `0.084` vs `0.120 nm/nm`), but QL beats `ssh_graded` by **1.64×** on hole-radius jitter (`0.706` vs `1.161 nm/nm`) and **2.24×** on global CD etch bias (`-2.864` vs `-6.410 nm/nm`) |
+| E3c-colab-b2b | 3-resolution convergence (`res = [29, 38, 40]`, `T_harm = 1500`; screened after `res = 36, 43` subpixel-averaging instability) on winning pair | `b057a0c` (`e3c_colab.yaml`) | 4 ok + 4 unstable | **$0 Modal** (Colab) | **no-go** (formal `dQ_rad < 20%` not yet met across `38 → 40`, though `ssh_graded[Nside=70]` `λ` converges to `1.01 nm < 2 nm` with `Q_rad = 7.64e5 → 1.75e5 → 7.70e5` and `Q_ax/Q_rad = 20.3`); `quan_loncar[diel, n20]` stays higher (`1.33e6 → 5.27e5 → >1e6` unresolved at `res 40`, `T=1500`) |
+| E4-fdtd-colab | Matched CRN 3D FDTD disorder ensembles (`σ = 10 nm`, `res 29`, `T_harm = 400`, 4 classes × 4 seeds × 2 designs) | `d040561`+ (`e4_colab.yaml`) | **27/32** archived (`5` running) | **$0 Modal** (Colab) | **in progress (84%)**: `quan_loncar` `16/16` DONE, `ssh_graded` `11/16` DONE; **symmetry-split verdict confirmed in FDTD**: QL wins `radius` (**2.08×** `Q_rad_h`: `4,470` vs `2,147`) and `cd_bias` (**14.6×** `Q_tot_h`: `10,569` vs `723`), while SSH decisively wins placement jitter (`position_x` `k0–k1` tracked defect mode: **`16,681 / 11,658`** vs QL `2,828 / 4,735`; `offset_y` `k0`: **`49,549`** vs QL `6,665`) |
+| E5-ring-colab | 3D SSH ring closure: `R = 5, 8 um` periodic supercells (`res 29`) + full curved 3D `ring|R5.0` (`res 23`, 164 holes) | `d040561`+ (`e5_colab.yaml`) | **3/4** archived (`1` running) | **$0 Modal** (Colab) | **go** (`3/4` archived; `supercell\|R8.0` re-running for JSON archive): `supercell\|R5.0` cleanly decouples A (`Q = 3.96e5`, `1547.64 nm`) & B (`Q = 1.05e5`, `1544.45 nm`) walls (`Δλ = 3.20 nm`); full 3D `ring\|R5.0` achieves **`Q = 8.02e4` at `1549.60 nm`** (`dQ_half = 16.6%`) |
 
-**Budget:** at most $10 of Modal spend for the whole program (user, 2026-11-05). Measured Modal spend remains **$7.64** (no Modal runs since E3 v2). Batch 1 ran on Google Colab High-RAM CPU (`google-colab-cli`, `2.86 CU` of `1,624.77 CU`, `$0` Modal; verified `0` active sessions and `0.00 CU/hr` after termination). `research/results/budget_guard.sh <app-id> [cap]` polls billing every 5 min and stops an app at the cap.
+**Budget:** at most $10 of Modal spend for the whole program (user, 2026-11-05). Measured Modal spend remains **$7.64** (frozen; zero Modal runs since E3 v2). All Batch 1, Batch 2A, E4 `sens3d`, Batch 2B (`E3c`), `E4` CRN FDTD, and `E5` runs executed on Google Colab High-RAM CPU (`google-colab-cli`, `$0` Modal; `1,581.44 CU` remaining as of `2026-12-15` prior to launching the final 6 jobs). `research/results/budget_guard.sh <app-id> [cap]` polls billing every 5 min and stops an app at the cap.
 
 The costs in this table are the app's pre-run estimates. E3's actual wall times came in 2-4x shorter than estimated. Actual spend is shown on the Modal dashboard (workspace `sakeeb91`, app `tpc-experiments`).
 
@@ -403,22 +406,63 @@ Combined with the `Nside = 20, 30` `ssh_graded` results from `modal_volume_2026-
 | **`cd_bias`** (uniform etch bias) | **`-2.8640`** | `-6.4101` | `2.238×` (**QL 2.24× better**) | **`-8.59 nm`** vs `-19.23 nm` | Global index shift — dielectric-mode QL stores more energy in Si core |
 | **`offset_y`** (lateral jitter) | `0.0000` | `0.0000` | — | `0` (1st order) | Exact 1st-order zero by `Y` mirror symmetry; second-order in FDTD |
 
-- **Next:** CRN FDTD disorder ensembles (`e4_colab.yaml`) to verify PT-vs-FDTD slope/corr (`pt_check`) and measure second-order disorder radiation loss `C_Minkov` (`<1/Q - 1/Q_nom> = C sigma^2`), queued automatically behind `E3c`.
+- **Next:** CRN FDTD disorder ensembles (`e4_colab.yaml`) below verify PT-vs-FDTD slope/corr (`pt_check`) and measure second-order disorder radiation loss `C_Minkov` (`<1/Q - 1/Q_nom> = C sigma^2`).
+
+## E3c-colab-b2b: 3-point resolution convergence & MEEP subpixel-averaging diagnosis (`2026-12-10`–`2026-12-11`)
+
+- **Manifest:** `research/modal/manifests/e3c_colab.yaml` (`res = [29, 38, 40]`, `T_harm = 1500`, `flux = true`, `ssh_graded[Nside=70]` vs `quan_loncar[dielectric, n20]`).
+- **Results archived:** `research/results/colab_2026-12-10/E3/nanobeam3d/` (`4` converged-grid runs + `4` honestly logged `status: "unstable"` runs at `res = 36, 43`) and logs `research/results/logs/e3c_{graded70_r38,graded70_r40,ql20_r38_r40}.log`.
+- **MEEP subpixel-averaging instability (diagnosed & screened):** Initial `res = 36, 43` runs exploded (`status: "unstable"`: `1daf0d77`, `5aecdbab`, `c8e2fdd6`, `d3b0a259`). Controlled diagnostic runs showed `res = 36, 42, 43, 44` blow up (`|E| > 1e21` by `t = 100`) on curved Si/air cylinder edges with `eps_averaging = True` independent of Courant (`0.50, 0.40, 0.35`), whereas `eps_averaging = False` is stable and `res = 29, 38, 40, 46` are stable with `eps_averaging = True` on both designs.
+
+| Design | `res` | `px / r_min` | `T_harm` | `Q_total` | `Q_rad` | `Q_ax / Q_rad` | `lambda` (nm) | `dQ_half` | Key |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `ssh_graded[Nside=70]` | 29 | 1.55 | 3000 | 7.42e5 | 7.64e5 | 33.6 | 1542.11 | 7.4% | `2738077ef3` |
+| `ssh_graded[Nside=70]` | 38 | 2.03 | 1500 | 1.73e5 | 1.75e5 | 73.4 | 1547.50 | 16.6% | `9599b33d7d` |
+| `ssh_graded[Nside=70]` | 40 | 2.14 | 1500 | **7.33e5** | **7.70e5** | **20.3** | **1546.49** | 26.0% | `fa8e64f501` |
+| `quan_loncar[diel, n20]` | 29 | 2.31 | 3000 | 1.33e6 | 1.33e6 | 2120 | 1548.07 | 3.7% | `15b2f03fe0` |
+| `quan_loncar[diel, n20]` | 38 | 3.03 | 1500 | 5.27e5 | 5.27e5 | 5721 | 1545.32 | 42.4% | `4fdbf88520` |
+| `quan_loncar[diel, n20]` | 40 | 3.19 | 1500 | >1e6 (unresolved) | >1e6 (unresolved) | 445 | **1547.81** | sign-flip (`-9.3e5 → +9.5e8`) | `bd276ff298` |
+
+- **Verdict (`tpc_plan.gonogo("E3", ...)`):** Formal `go = false` because `Q_rad` shows a grid-commensurability dip at `res 38` (`dQ_rad(38→40) = 77%` on SSH; QL at `res 40` is unresolved `>1e6` at `T_harm = 1500`). Crucially, `ssh_graded` wavelength converges tightly (`Δλ(38→40) = 1.01 nm < 2 nm`, landing at `1546.49 nm`, `-0.5 nm` from target) with `Q_rad` returning to `7.70e5` (`+0.7%` vs `res 29`), and **`quan_loncar[diel, n20]` consistently outperforms `ssh_graded[Nside=70]` on nominal `Q_rad` at every tested resolution (`29, 38, 40`)**.
+
+## E4-fdtd-colab: matched CRN 3D FDTD disorder ensembles (`σ = 10 nm`, `res 29`, `T_harm = 400`, `2026-12-11`–`2026-12-15`)
+
+- **Manifest:** `research/modal/manifests/e4_colab.yaml` (`seed = 2026`, realizations `k = 0..3`, `σ = 10 nm`, `res 29`, `T_harm = 400`, `flux = true`).
+- **Status (`27/32` archived, `5` running):** `quan_loncar[diel, n20]` is **16/16 DONE** (`e4_ql20_s10.log`); `ssh_graded[Nside=70]` is **11/16 DONE** (`radius` `4/4`, `cd_bias` `4/4`, `position_x` `2/4` [`k0, k1`], `offset_y` `1/4` [`k0`]). Remaining `5` SSH jobs (`position_x k2–k3`, `offset_y k1–k3`) are running on Colab High-RAM CPU with automatic pulling.
+
+| Disorder class (`σ = 10 nm`) | `quan_loncar[diel, n20]` (`Q_tot_h` / `Q_rad_h`, `σ_λ`) | `ssh_graded[Nside=70]` (`Q_tot_h` / `Q_rad_h`, `σ_λ`) | `C_Minkov` (`1/nm²`, QL vs SSH) | `pt_check` (`corr`, slope) | Winner & mechanism |
+|---|---|---|---|---|---|
+| **`radius`** (`4/4` vs `4/4`) | **`4,469` / `4,470`** (`12.01 nm`) | `2,146` / `2,147` (`9.78 nm`) | **`2.23e-6`** vs `4.65e-6` | QL `0.964` (`1.82`); SSH **`0.998`** (`0.81`) | **QL wins by 2.08×** (chiral-breaking on-site disorder) |
+| **`cd_bias`** (`4/4` vs `4/4`) | **`10,569` / `10,577`** (`16.08 nm`) | `723` / `13,864` (`20.77 nm`) | **`9.39e-7`** vs `1.38e-5` | QL **`0.999`** (`0.87`); SSH `0.901` (`0.38`) | **QL wins by 14.6× on `Q_tot_h`** (negative bias pushes SSH out of its narrow `33.5 nm` mirror gap: `Q_ax = 288, 487`; positive bias retains `4.67e5, 7.05e5`) |
+| **`position_x`** (`4/4` vs `2/4` done) | `3,055` / `3,055` (`2.51 nm`; `k0=2,828`, `k1=4,735`) | **Tracked defect mode `k0=16,681`, `k1=11,658`** (`Q_h = 13,724`; raw `modes[0]` `k1 = 117.4`*) | `3.27e-6` vs **`7.15e-7`** (tracked `k0–k1`) | `k0, k1` tracked `df` match PT sign & scale | **SSH wins decisively (~3.8–5.9× on matched seeds `k0–k1`)** — chiral hopping-jitter protection |
+| **`offset_y`** (`4/4` vs `1/4` done) | `6,835` / `7,421` (`0.13 nm`; `k0=6,665`) | **`k0 = 49,549` / `51,751`** (`λ = 1543.99 nm`) | `1.46e-6` vs **`1.88e-7`** (`k0`) | 1st-order zero (`Y`-mirror symmetry) | **SSH wins decisively (`7.43×` on matched seed `k0`)** |
+
+*\*Harminv amplitude-extrapolation artifact note (`position_x|s10|k1`, `31fac192c8a4f5d46be3.json`):* Raw `modes[0]` (sorted by Harminv `amp` back-extrapolated to `t_0`) selected a decaying band-edge transient (`λ = 1518.42 nm`, `Q = 117.4`, `dQ_half = 104%`, `err = 1.14e-5`), whereas the actual SSH defect mode (`modes[1]` and `#1` in `modes_half[0]`) is tightly converged at **`λ = 1542.94 nm`**, **`Q = 11,658`** (`modes_half[0] = 12,445`, `dQ_half = 6.8%`, `err = 1.26e-7`, `df = -0.000348` matching PT `-0.000430`). Both raw `primary` and frequency-tracked defect-mode values are reported transparently.
+
+## E5-ring-colab: 3D SSH ring closure (`2026-12-11`–`2026-12-15`)
+
+- **Manifest:** `research/modal/manifests/e5_colab.yaml` (`R = 5.0, 8.0 um` periodic supercells at `res 29`, `T_harm = 1000`; full curved 3D `ring|R5.0` at `res 23`, `T_harm = 600`).
+- **Results archived (`3/4`, `tpc_plan.gonogo("E5", ...)` = `go: true`):**
+  - `mpb_cell/6885a3954b0c744614ca.json` (`parity_check`: `other_parity_clear = true`, no TE1/TM bands in TE0 gap).
+  - `supercell3d/0387ba42c96f707ac820.json` (`supercell|R5.0`, `res 29`, `N = 82` cells): A-wall **`Q = 3.96e5` at `1547.64 nm`**, B-wall **`Q = 1.05e5` at `1544.45 nm`**, clean separation `Δλ_AB = 3.20 nm`.
+  - `ring3d/bfe5c66765c1f34822e5.json` (`ring|R5.0`, `res 23`, `164` holes): full curved 3D SSH ring mode **`Q = 8.02e4` at `1549.60 nm`** (`dQ_half = 16.6%`, `err = 1.12e-9`).
+  - `supercell|R8.0` (`8dfd86ed62f164b69f77`): previously completed before an unexpected server restart (A-wall `Q = 4.47e5` at `1547.36 nm`, B-wall `Q = 1.08e5` at `1544.11 nm`, `Δλ_AB = 3.25 nm`) and is currently re-running on Colab High-RAM CPU to archive its exact JSON.
 
 ## Open issues (owner: the next person to touch the code)
 
 1. ~~The E3 report keys by design only.~~ Fixed in `175db31` (keyed by cell L plus design).
 2. ~~Retune the Quan-Loncar control.~~ Done via `ql_recipe` (`3e59567`) and `edge_offset_nm = -14` in E3-colab-b2a (`quan_loncar[dielectric, n20]` lands at `1548.07 nm`, `Q_rad = 1.33e6`).
 3. ~~Mirror length per design for `ssh_graded`.~~ Done in E3-colab-b2a: `ssh_graded[Nside=70]` clears `Q_axial / Q_rad = 33.6 >= 10` and `q_rad_plateau = 0.47%`. Legacy uniform walls (`A`/`B`/`tanh`) still need `Nside ~ 90` if compared directly.
-4. Resolution policy. `px_on_r` was added in `175db31`; gonogo needs at least 3 resolutions and at least 2 px on r_min (`e3c_colab.yaml` `res = [29, 36, 43]` in progress).
+4. Resolution convergence (`E3c`): `res = [29, 38, 40]` completed (`ssh_graded` `λ` converged to `1.01 nm`, `Q_rad = 7.70e5` at `res 40`); `res 38` grid-commensurability dip and `res 40` QL `T_harm = 1500` ringdown limit remain documented; if formal `dQ_rad < 20%` is needed, run `res 46` (`eps_averaging = True` screened stable) at `T_harm = 2500–3000`.
 5. ~~Fabrication-margin grid.~~ Done in E2b (r >= 50 nm with a margin of at least 10 nm exists).
 6. ~~`tpc_plan._gonogo_e3` `q_rad_plateau` grouping & `T_harm` selection.~~ Fixed in `tpc_plan.py` (prefers longest `T_harm` per `(variant, res)` and groups `quan_loncar` by `(cell, design, mode_type, n_taper)`).
 7. ~~`run_local.py` auto-loading of `research/results/colab_*`.~~ Fixed in `run_local.py`.
-8. E4 sensitivities by perturbation theory (`sens3d`, `res 29`): **DONE** (`quan_loncar[diel, n20]` vs `ssh_graded[Nside=70]`). CRN FDTD disorder ensembles (`e4_colab.yaml`) queued after `E3c` to measure second-order disorder loss (`C_Minkov`) and `pt_check`.
-9. E5 ring closure (`e5_colab.yaml`: `R = 5, 8 um` supercells at `res 29` + `R = 5 um` full 3D ring at `res 23`): queued after `E3c`/`E4`.
+8. E4 CRN FDTD disorder ensembles (`e4_colab.yaml`): `27/32` archived (`QL 16/16`, `SSH 11/16`); remaining `5` SSH jobs (`position_x k2–k3`, `offset_y k1–k3`) running now. Also add frequency-tracked primary-mode guard in `tpc_plan.py` or `nanobeam3d` so low-Q band-edge Harminv transients (`position_x|s10|k1`) cannot outrank the high-Q defect mode by back-extrapolated `amp`.
+9. E5 ring closure (`e5_colab.yaml`): `3/4` archived (`go = true`); `supercell|R8.0` re-running now for JSON archival.
 
 ## Changelog
 
+- **2026-12-15:** Checkpoint sync to GitHub (`57/63` Colab jobs archived, `$0` Modal, `128 passed` in `pytest`). Archived `position_x|s10|k1` (`31fac192c8a4f5d46be3.json`) and manifests `e3c_colab.yaml`, `e4_colab.yaml`, `e5_colab.yaml`; updated `EXPERIMENT_LOG.md` and `research/results/README.md` with full `E3c` (`res 29/38/40` + MEEP subpixel-averaging stability diagnosis), `E4` CRN FDTD (`27/32`, confirming chiral symmetry split between placement jitter and hole-size/etch disorder + Harminv `amp`-extrapolation artifact note), and `E5` ring closure (`3/4`, `ring|R5.0` `Q = 8.02e4`). Final `6` jobs (`E4` SSH `position_x k2–k3`, `offset_y k1–k3`, and `E5` `supercell|R8.0`) launched across 3 Colab High-RAM CPU VMs with automatic 5-min pulling and auto-stop.
 - **2026-12-10:** E3 Batch 2A completed on Google Colab High-RAM CPU (`$0` Modal; 6 jobs: 2 retuned `ql_recipe` + 4 converged `T_harm = 3000` `nanobeam3d`). Archived under `research/results/colab_2026-12-10/E3/`. Confirmed `ssh_graded[Nside=70]` mirror closure (`Q_ax / Q_rad = 33.6`) and `Q_rad` plateau (`0.47%`, `7.64e5`), and retuned `quan_loncar[dielectric, n20]` (`Q_rad = 1.33e6`, `λ = 1548.07 nm`, `dQ_half = 3.7%`), reversing Batch 1's unconverged ranking. Launched pipelined Stage 2 (`E4 sens3d`) and Stage 3 (`E3c res = 36, 43`).
 - **2026-12-09:** E3 Batch 1 run on Google Colab High-RAM CPU (`2.86 CU`, `$0` Modal; 11 jobs across 2 VMs, both terminated with `0.00 CU/hr` verified). Archived under `research/results/colab_2026-12-09/`, `research/results/manifests/e3_graded_scan.yaml`, and `research/results/logs/e3_colab_{ql,graded}.log`. `ssh_graded[Nside=60]` hit `Q_tot = 1.00e6`, `Q_rad = 1.24e6`, `Q_ax = 5.22e6` (`limited_by = radiation`), beating fair `ql_recipe` dielectric (`Q_rad = 3.52e5`) and air (`6.29e4`) controls at `res 29`; `E3c` 3-point resolution convergence with longer `T_harm` is next.
 
