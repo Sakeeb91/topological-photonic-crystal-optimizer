@@ -327,9 +327,10 @@ def _flux_split(sim, regions, f0, Q):
     return out
 
 
-def _two_stage_harminv(sim, mp, comp, pts, fcen, df, T, flux_builder=None):
-    """comp is one field component for all points, or a list with one per point."""
-    """Run to the end of the source, add flux monitors (so they see only the ringdown),
+def _two_stage_harminv(sim, mp, comp, pts, fcen, df, T, flux_builder=None,
+                       energy_box=None, energy_dt=25.0, return_per_probe=False):
+    """comp is one field component for all points, or a list with one per point.
+    Run to the end of the source, add flux monitors (so they see only the ringdown),
     then run T/2 and T with the same Harminv objects. Returns modes at T/2 and T."""
     sim.init_sim()
     t_src = float(sim.fields.last_source_time())
@@ -338,12 +339,47 @@ def _two_stage_harminv(sim, mp, comp, pts, fcen, df, T, flux_builder=None):
     regions = flux_builder(sim) if flux_builder else None
     comps = comp if isinstance(comp, (list, tuple)) else [comp] * len(pts)
     hs = [mp.Harminv(c, p, fcen, df) for c, p in zip(comps, pts)]
-    sim.run(*hs, until=T / 2)
+    step_fns = list(hs)
+    e_trace = []
+    if energy_box is not None:
+        eb_center, eb_size = energy_box
+        def _sample_e(s):
+            e_trace.append([float(s.meep_time() - t_src), float(s.electric_energy_in_box(center=eb_center, size=eb_size))])
+        step_fns.append(mp.at_every(float(energy_dt), _sample_e))
+    sim.run(*step_fns, until=T / 2)
     m_half = _modes(hs, fcen - df / 2, fcen + df / 2)
-    sim.run(*hs, until=T / 2)
+    per_half = [_modes([h], fcen - df / 2, fcen + df / 2) for h in hs] if return_per_probe else None
+    sim.run(*step_fns, until=T / 2)
     m_full = _modes(hs, fcen - df / 2, fcen + df / 2)
-    return dict(t_source_end=t_src, T_harm=T, wall_s=time.time() - t0,
-                modes_half=m_half, modes=m_full), regions
+    per_full = [_modes([h], fcen - df / 2, fcen + df / 2) for h in hs] if return_per_probe else None
+    res = dict(t_source_end=t_src, T_harm=T, wall_s=time.time() - t0,
+               modes_half=m_half, modes=m_full)
+    if energy_box is not None:
+        res["energy_trace"] = e_trace
+    if return_per_probe:
+        res["per_probe_modes_half"] = per_half
+        res["per_probe_modes"] = per_full
+    return res, regions
+
+
+def _fit_energy_decay_q(trace, f0, t_min, t_max):
+    """Fit ln U(t) = c0 - (2*pi*f0 / Q) * t over [t_min, t_max]; returns dict or None."""
+    pts = [(t, u) for t, u in trace if t_min <= t <= t_max and u > 0]
+    if len(pts) < 4 or not f0 or f0 <= 0:
+        return None
+    ts = [p[0] for p in pts]
+    ys = [math.log(p[1]) for p in pts]
+    n = len(ts)
+    mt = sum(ts) / n
+    my = sum(ys) / n
+    sxx = sum((t - mt) ** 2 for t in ts)
+    if sxx <= 0:
+        return None
+    slope = sum((t - mt) * (y - my) for t, y in zip(ts, ys)) / sxx
+    syy = sum((y - my) ** 2 for y in ys)
+    r2 = (sum((t - mt) * (y - my) for t, y in zip(ts, ys)) ** 2) / (sxx * syy) if syy > 0 else 0.0
+    q_est = (-2.0 * math.pi * f0 / slope) if slope < 0 else None
+    return dict(n_pts=n, t_min=t_min, t_max=t_max, slope=slope, Q_energy=q_est, log_r2=r2)
 
 
 def _convergence(res_h):
@@ -437,8 +473,10 @@ def nanobeam3d(p):
         sym.append(mp.Mirror(mp.Y, phase=-1))
     if _z_symmetric(clad):
         sym.append(mp.Mirror(mp.Z, phase=+1))
+    eps_avg = bool(p.get("eps_averaging", True))
     sim = mp.Simulation(cell_size=mp.Vector3(sx, sy, sz), geometry=geo, sources=src, resolution=res,
-                        symmetries=sym, boundary_layers=[mp.PML(dpml)], default_material=bg)
+                        symmetries=sym, boundary_layers=[mp.PML(dpml)], default_material=bg,
+                        eps_averaging=eps_avg)
     nfreq = int(p.get("nfreq", 101))
     xb = xmax + 0.5
     yb, zb = sy / 2 - dpml - 0.1, sz / 2 - dpml - 0.1
@@ -453,19 +491,27 @@ def nanobeam3d(p):
         return {"total": box, "axial_window": win}
 
     pts = [mp.Vector3(xs_src, 0, 0), mp.Vector3(-0.21, 0, 0)]
+    e_box = (mp.Vector3(), mp.Vector3(2 * xb, 2 * yb, 2 * zb)) if p.get("energy_decay", False) else None
     t0 = time.time()
     h_res, regions = _two_stage_harminv(sim, mp, mp.Ey, pts, fcen, df, float(p["T_harm"]),
-                                        flux_builder if p.get("flux", True) else None)
+                                        flux_builder if p.get("flux", True) else None,
+                                        energy_box=e_box, energy_dt=float(p.get("energy_dt", 25.0)))
     conv = _convergence(h_res)
     pm = conv["primary"]
     nvox = sx * sy * sz * res ** 3
     sym_factor = 2 ** len(sym)
     nsteps = (h_res["t_source_end"] + h_res["T_harm"]) * 2 * res  # Courant 0.5
-    out.update(status="ok", cell=[sx, sy, sz], nvox_full=nvox, symmetry_factor=sym_factor,
+    out.update(status="ok", eps_averaging=eps_avg, cell=[sx, sy, sz], nvox_full=nvox, symmetry_factor=sym_factor,
                nvox_reduced=nvox / sym_factor, nsteps=nsteps, nproc=mp.count_processors(),
                ns_per_reduced_voxel_step=1e9 * (time.time() - t0) / nsteps / (nvox / sym_factor),
                ns_core_per_reduced_voxel_step=1e9 * (time.time() - t0) * mp.count_processors() / nsteps / (nvox / sym_factor),
                fcen=fcen, df=df, **h_res, convergence=conv)
+    if e_box is not None and pm and h_res.get("energy_trace"):
+        T_h = float(p["T_harm"])
+        out["energy_decay_fit"] = dict(
+            half_to_full=_fit_energy_decay_q(h_res["energy_trace"], pm["f"], 0.5 * T_h, T_h),
+            quarter_to_full=_fit_energy_decay_q(h_res["energy_trace"], pm["f"], 0.25 * T_h, T_h),
+        )
     if pm and regions:
         P = _flux_split(sim, regions, pm["f"], pm["Q"])
         Pt, Pw = P["total"], P["axial_window"]
@@ -569,14 +615,23 @@ def ring3d(p):
     def comp(q):
         return mp.Ex if abs(math.cos(q)) >= abs(math.sin(q)) else mp.Ey
     src = [mp.Source(mp.GaussianSource(fcen, fwidth=df), component=comp(thA), center=pt(thA))]
+    if p.get("excite_both", False):
+        src.append(mp.Source(mp.GaussianSource(fcen, fwidth=df), component=comp(thB), center=pt(thB)))
     sym = [mp.Mirror(mp.Z, phase=+1)] if _z_symmetric(clad) else []
     sim = mp.Simulation(cell_size=mp.Vector3(sxy, sxy, sz), geometry=geo, sources=src, resolution=res,
                         boundary_layers=[mp.PML(dpml)], default_material=bg, symmetries=sym)
-    h_res, _ = _two_stage_harminv(sim, mp, [comp(thA), comp(thB)], [pt(thA), pt(thB)], fcen, df, float(p["T_harm"]))
+    want_pp = bool(p.get("per_probe", False))
+    h_res, _ = _two_stage_harminv(sim, mp, [comp(thA), comp(thB)], [pt(thA), pt(thB)], fcen, df,
+                                  float(p["T_harm"]), return_per_probe=want_pp)
+    if want_pp and h_res.get("per_probe_modes"):
+        out["modes_A"] = h_res["per_probe_modes"][0]
+        out["modes_B"] = h_res["per_probe_modes"][1]
+        out["modes_A_half"] = h_res["per_probe_modes_half"][0]
+        out["modes_B_half"] = h_res["per_probe_modes_half"][1]
     out.update(status="ok", walls_theta={"A": thA, "B": thB}, **h_res, convergence=_convergence(h_res),
                nproc=mp.count_processors(), nvox_full=sxy * sxy * sz * res ** 3,
                peak_rss_GB_rank0=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6,
-               note="source at the A wall, Harminv at both walls; total Q includes bend, wall radiation and wall-wall coupling")
+               note="Harminv at both walls; total Q includes bend, wall radiation and wall-wall coupling")
     return out
 
 
@@ -666,7 +721,11 @@ def sens3d(p):
     wts = np.asarray(wts, float)
     E = [F[mp.Ex], F[mp.Ey], F[mp.Ez]]
     D = [F[mp.Dx], F[mp.Dy], F[mp.Dz]]
-    U = float(np.sum(wts * np.real(sum(np.conj(e) * d for e, d in zip(E, D)))))  # int eps |E|^2 dV
+    u_dens = np.real(sum(np.conj(e) * d for e, d in zip(E, D)))
+    U = float(np.sum(wts * u_dens))  # int eps |E|^2 dV
+    max_eps_E2 = float(np.max(u_dens))
+    V_eff_um3 = float(U / max_eps_E2) if max_eps_E2 > 0 else None
+    V_eff_lam3 = float(V_eff_um3 / ((1.0 / f0 / plat["n_core"]) ** 3)) if V_eff_um3 is not None else None
     itp = lambda arr: RegularGridInterpolator((x, y, z), arr, bounds_error=False, fill_value=0.0)
     iE = [itp(a) for a in E]; iD = [itp(a) for a in D]
     core, ox, bg, hole_mat = _materials(mp, plat, clad)
@@ -697,7 +756,9 @@ def sens3d(p):
                         df_dy=float(k * (integrand * ny).sum())))
     lam0 = 1 / f0
     tot_r = sum(h["df_dr"] for h in per)
-    out.update(status="ok", f0=f0, lam0_um=lam0, Q_pass1=pm["Q"], U=U, eps_core=eps_c, eps_hole=eps_h,
+    out.update(status="ok", f0=f0, lam0_um=lam0, Q_pass1=pm["Q"], U=U,
+               max_eps_E2=max_eps_E2, V_eff_um3=V_eff_um3, V_eff_lam3=V_eff_lam3,
+               eps_core=eps_c, eps_hole=eps_h,
                n_theta=nth, n_z=nz, dft_box=[2 * rx, 2 * ry, 2 * rz], T_dft=float(p["T_harm"]), pass2_wall_s=wall2,
                holes=per, df_dbias_per_um=tot_r,
                dlam_dbias_nm_per_nm=float(-lam0 ** 2 * tot_r * 1e-3 * 1e3),

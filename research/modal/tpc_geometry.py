@@ -243,6 +243,7 @@ def apply_disorder(holes: list[dict], spec: dict | None) -> list[dict]:
     sx = 1e-3 * float(spec.get("sigma_x_nm", 0.0))
     sy = 1e-3 * float(spec.get("sigma_y_nm", 0.0))
     sb = 1e-3 * float(spec.get("sigma_bias_nm", 0.0))
+    fb = 1e-3 * float(spec.get("fixed_bias_nm", 0.0))
     dr = _stream(seed, k, "radius").standard_normal(2 * KMAX + 1)
     dx = _stream(seed, k, "position_x").standard_normal(2 * KMAX + 1)
     dy = _stream(seed, k, "offset_y").standard_normal(2 * KMAX + 1)
@@ -252,13 +253,48 @@ def apply_disorder(holes: list[dict], spec: dict | None) -> list[dict]:
         i = h["ord"] + KMAX
         if not 0 <= i < 2 * KMAX + 1:
             raise ValueError("hole ordinal outside CRN stream")
-        out.append(dict(h, r=max(h["r"] + sr * dr[i] + sb * bias, 1e-4),
+        out.append(dict(h, r=max(h["r"] + sr * dr[i] + sb * bias + fb, 1e-4),
                         x=h["x"] + sx * dx[i], y=h["y"] + sy * dy[i]))
     return out
 
 
 def breaks_y_mirror(spec: dict | None) -> bool:
     return bool(spec) and float(spec.get("sigma_y_nm", 0.0)) > 0
+
+
+def trivial_defect_nanobeam(
+    L: float,
+    r: float,
+    delta: float,
+    Nside: int,
+    defect_frac: float = 0.04,
+    defect_sigma_cells: float = 3.0,
+) -> list[dict]:
+    """Non-topological heterostructure defect in a UNIFORM dimerized SSH lattice
+    (no dimerization reversal across x = 0).
+
+    Every cell has the same (a, b) ordering from left to right, while a smooth
+    Gaussian stretch of the local cell period L_n = L * (1 + defect_frac * exp(-(n/sigma)^2))
+    pulls a trivial band-edge defect state into the bandgap. Used as the M7
+    control to distinguish topological sublattice polarization from ordinary
+    Bragg standing-wave node/antinode selection."""
+    gaps = []
+    # 2*Nside unit cells total, centered at x=0 (NO dimerization flip!)
+    for idx in range(-Nside, Nside):
+        n_mid = idx + 0.5
+        scale = 1.0 + defect_frac * math.exp(-((n_mid / max(defect_sigma_cells, 0.5)) ** 2))
+        L_n = L * scale
+        a_n = 0.5 * L_n * (1.0 + delta)
+        b_n = 0.5 * L_n * (1.0 - delta)
+        gaps.append(a_n)
+        gaps.append(b_n)
+    xs = [0.0]
+    for g in gaps:
+        xs.append(xs[-1] + g)
+    mid = 0.5 * (xs[0] + xs[-1])
+    xs = [x - mid for x in xs]
+    c_idx = len(xs) // 2
+    return [dict(x=float(x), y=0.0, r=float(r), ord=int(i - c_idx)) for i, x in enumerate(xs)]
 
 
 # --------------------------------------------------------------------------
@@ -270,6 +306,11 @@ def build_design(d: dict) -> list[dict]:
         return ssh_nanobeam(d["a"], d["b"], d["r"], int(d["Nside"]), d.get("wall", "A"), float(d.get("M", 0.0)))
     if kind == "ssh_graded":
         return graded_nanobeam(d["L"], d["r"], int(d["Nside"]), float(d["delta_wall"]), float(d["delta_mirror"]), float(d["M"]))
+    if kind == "trivial_defect":
+        return trivial_defect_nanobeam(
+            d["L"], d["r"], float(d["delta"]), int(d["Nside"]),
+            float(d.get("defect_frac", 0.04)), float(d.get("defect_sigma_cells", 3.0)),
+        )
     if kind == "quan_loncar" and d.get("radii"):
         return quan_loncar_radii(d["period"], [float(r) for r in d["radii"]], int(d["n_mirror"]))
     if kind == "quan_loncar":

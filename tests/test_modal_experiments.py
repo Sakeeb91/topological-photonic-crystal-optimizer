@@ -502,3 +502,37 @@ def test_e3_gonogo_prefers_longer_tharm_and_separates_ql_taper_plateau():
     gq = P.gonogo("E3", [_nb(ql20, 29, 3.5e5, 3e9, 1.5619, name="quan_loncar[mode_type=dielectric,n_taper=20]"),
                          _nb(ql30, 29, 3.0e5, 7e10, 1.5602, name="quan_loncar[mode_type=dielectric,n_taper=30]")])
     assert gq["q_rad_plateau"] == {}
+
+
+def test_trivial_defect_no_dimerization_flip_and_fab_ok():
+    holes = G.build_design(dict(kind="trivial_defect", L=0.38149, r=0.05341, delta=0.06, Nside=30, defect_frac=0.04, defect_sigma_cells=3.0))
+    assert len(holes) == 121
+    # Uniform (a, b) alternation with NO dimerization flip anywhere
+    gaps = [holes[i + 1]["x"] - holes[i]["x"] for i in range(len(holes) - 1)]
+    for i in range(0, len(gaps), 2):
+        assert gaps[i] > gaps[i + 1], f"expected uniform a > b ordering at cell {i//2}"
+    # Central period stretched by ~4% relative to outer mirror
+    assert (gaps[len(gaps) // 2] + gaps[len(gaps) // 2 + 1]) > 1.03 * (gaps[0] + gaps[1])
+    fab = G.fab_check(holes, 0.5, G.platform("si220"))
+    assert fab["ok"]
+
+
+def test_apply_disorder_fixed_bias_nm():
+    holes = G.build_design(dict(kind="ssh_graded", L=0.38149, r=0.05341, Nside=10, M=4, delta_wall=0.0, delta_mirror=0.09923))
+    out = G.apply_disorder(holes, dict(fixed_bias_nm=-3.0))
+    for h0, h1 in zip(holes, out):
+        assert h1["r"] == pytest.approx(h0["r"] - 0.003)
+        assert h1["x"] == pytest.approx(h0["x"])
+        assert h1["y"] == pytest.approx(h0["y"])
+
+
+def test_fit_energy_decay_q():
+    import math
+    import tpc_physics as PH
+    f0 = 0.6485
+    Q_true = 2.5e5
+    trace = [[t, 10.0 * math.exp(-2.0 * math.pi * f0 * t / Q_true)] for t in range(0, 3001, 25)]
+    fit = PH._fit_energy_decay_q(trace, f0, 1500.0, 3000.0)
+    assert fit is not None
+    assert fit["Q_energy"] == pytest.approx(Q_true, rel=1e-6)
+    assert fit["log_r2"] > 0.999999

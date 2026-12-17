@@ -1,0 +1,412 @@
+\documentclass[aps,prapplied,twocolumn,superscriptaddress,longbibliography,floatfix]{revtex4-2}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\DeclareSIUnit{\px}{px}
+\sisetup{
+  detect-all,
+  per-mode=symbol,
+  separate-uncertainty=true
+}
+
+\begin{document}
+
+\title{Foundry-Constrained Three-Dimensional Graded Su--Schrieffer--Heeger Photonic-Crystal Nanobeam and Ring Cavities: Axial Confinement, Class-Dependent Disorder Sensitivity, and Ring Closure}
+
+\author{Shafkat Rahman}
+\affiliation{Department of Physics, Concordia University, Montr{\'e}al, Qu{\'e}bec, Canada}
+% Corresponding author email to be verified/inserted prior to journal submission.
+
+\date{\today}
+
+\begin{abstract}
+One-dimensional Su--Schrieffer--Heeger (SSH) topological domain-wall cavities are frequently proposed as fabrication-tolerant alternatives to conventional photonic-crystal nanobeam resonators, yet most prior analyses rely on one-dimensional coupled-mode abstractions without full three-dimensional (3D) vector fields, foundry design-rule checks (DRC), matched conventional controls, or class-resolved microscopic disorder. Here we present a 353-output 3D plane-wave and finite-difference time-domain (FDTD) design and sensitivity study comparing foundry-constrained SSH nanobeam and ring cavities against a deterministic Quan--Lon\v{c}ar (QL) quadratic-taper nanobeam control on silicon photonics platforms near \SI{1550}{\nano\meter}. Across 200 unit-cell solves, \SI{400}{\nano\meter} silicon nitride fails DRC-constrained bandgap closure (0/40 feasible cells under \SI{120}{\nano\meter} minimum-feature rules), whereas air-clad \SI{220}{\nano\meter} silicon-on-insulator (SOI, \SI{60}{\nano\meter} rules) supports a Pareto-optimal core cell ($L=\SI{381.5}{\nano\meter}$, $r=\SI{53.4}{\nano\meter}$, \SI{33.5}{\nano\meter} gap, +\SI{12.5}{\nano\meter} margin) with negligible bare-waveguide bend loss down to $R=\SI{2}{\micro\meter}$ (for $w=\SI{0.5}{\micro\meter}$). Adiabatically grading the SSH mirror dimerization from $\delta=0$ to $0.0992$ over $M=4$ cells reduces the axial localization length by $\approx 40\%$ from $\xi \approx 15.5$ cells (step and tanh walls) to $9.6$ cells (\SI{3.66}{\micro\meter}, $R^2>0.999$), rendering an $N_{\mathrm{side}}=70$ beam radiation-limited with $Q_{\mathrm{rad}} \approx 8\times 10^5$ at resolution \SI{29}{\px\per\micro\meter} (single-grid, $\ge 2\times$ discretization uncertainty) and no secondary Harminv resonance within the source bandwidth. Comparing the graded SSH beam against a recentered dielectric-mode QL control through 3D shifting-boundary perturbation theory and matched common-random-number 3D FDTD ensembles ($N=4$ realizations per class at $\sigma=\SI{10}{\nano\meter}$) reveals a consistent, disorder-class-dependent split: axial and lateral hole-placement jitter favor the graded SSH cavity (higher retained $Q$ in all 8/8 matched placement realizations and lower first-order axial shift sensitivity), whereas i.i.d.\ hole-radius fluctuations and uniform critical-dimension bias favor the QL cavity in absolute units. Normalizing first-order wavelength sensitivities by feature size shows that the absolute radius penalty is consistent with the $\approx 2\times$ larger fractional perturbation of the smaller SSH holes, while the placement advantage persists after normalization. Finally, closing opposite $A$- and $B$-type domain walls onto a full 3D $R \approx \SI{5}{\micro\meter}$ SOI microring yields two domain-wall resonances, isolated within the \SI{33.5}{\nano\meter} core gap and separated by \SI{2.6}{\nano\meter}, with $Q \approx 5\text{--}8\times 10^4$ at resolution \SI{23}{\px\per\micro\meter}. We report all resolution, ringdown-extrapolation, and sample-size limits explicitly so that every design rule is bounded by its numerical uncertainty.
+\end{abstract}
+
+\maketitle
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ============================================================================
+
+One-dimensional (1D) photonic-crystal nanobeam cavities achieve ultrahigh quality factors ($Q>10^6$) and wavelength-scale confinement via deterministic mirror-strength tapering, exemplified by the Quan--Lon\v{c}ar (QL) quadratic-taper architecture~\cite{quan2011deterministic,mccutcheon2008design} alongside broader ultrahigh-$Q$ photonic-crystal nanocavity designs~\cite{asano2017photonic}. In practical silicon-on-insulator (SOI) devices, however, nanoscale fabrication disorder---stochastic hole-placement jitter, hole-radius fluctuations, and wafer-scale critical-dimension (CD) etch bias---scatters cavity energy into the radiation continuum and shifts resonances stochastically~\cite{hagino2009effects,taguchi2011statistical,minkov2013statistics,lu2017performance,roberts2022measurements}.
+
+Topological domain-wall cavities based on the Su--Schrieffer--Heeger (SSH) dimerized chain~\cite{su1979solitons} have attracted broad interest as an alternative confinement mechanism in nanobeams~\cite{blanco2016topological,ota2018topological,gong2021tailoring,scherrer2024singlemode}, active waveguide arrays~\cite{stjean2017lasing,parto2018edge,zhao2018topological,poli2015selective}, and photonic-crystal microring resonators~\cite{mcgarveylechable2014maximizing,mcgarveylechable2017slow,mcgarveylechable2018bloch,leykam2020topological,hottekilburn2021msc,hottekilburn2024implementation,hottekilburn2025integrated,hottekilburn2026phd}. In tight-binding SSH Hamiltonians with exact chiral symmetry, off-diagonal hopping disorder preserves the mid-gap eigenvalue while diagonal on-site disorder breaks chiral symmetry and lifts the protection~\cite{perezgonzalez2019interplay,proctor2020robustness}. Recent critical studies of realistic photonic crystals---both in two-dimensional (2D) valley/spin-Hall systems and 1D/2D nanocavities---have emphasized that radiative leakage into the light cone, long-range couplings, and finite-feature dielectric boundaries complicate idealized tight-binding guarantees~\cite{arregui2021quantifying,barczyk2022interplay,rosiek2023observation,khanikaev2024topological,leykam2025limitations,granchi2023qfactor,granchi2026improved}.
+
+In particular, within the photonic-crystal microring lineage of McGarvey-Lechable, Hotte-Kilburn, and Bianucci~\cite{mcgarveylechable2018bloch,hottekilburn2024implementation,hottekilburn2025integrated,hottekilburn2026phd}, SSH chains embedded in dielectric waveguides and rings were modeled primarily via 1D transfer-matrix and coupled-mode formulations, demonstrating finite long-range hopping ($\sim 11\%$ next-nearest-neighbor coupling in holey waveguides~\cite{hottekilburn2026phd}) while explicitly leaving 3D out-of-plane radiation loss, foundry design-rule compliance, side-by-side benchmarking against deterministic conventional cavities, and 3D fabrication-disorder ensembles to future work. Parallel demonstrations of high-$Q$ photonic-crystal microrings in silicon and silicon nitride~\cite{yu2021spontaneous,lu2022highq,lu2024band,pimbi2025full} likewise motivate understanding whether a foundry-fabricable 3D SSH domain-wall cavity can close into a compact ring without losing spectral isolation.
+
+In this work, we address four concrete design and physics questions through an archived campaign of 353 electromagnetic kernel outputs (206 MPB unit-cell solves, 45 cylindrical bend solves, 7 MPB QL-recipe solves and 1 period scan, 2 3D perturbation-theory field captures, 2 periodic supercells and 1 curved ring, 87 3D nanobeam FDTD runs of which 83 completed and 4 diverged, and 2 failed pilot jobs; 63 unique runs—64 archived files including one shared QL-recipe output—were executed on high-memory CPU nodes):
+\begin{enumerate}
+  \item \emph{Platform and foundry feasibility (E1--E2b):} Which standard foundry platform (\SI{220}{\nano\meter} SOI vs.\ \SI{400}{\nano\meter} SiN) supports a below-light-line SSH bandgap with practical DRC headroom and negligible bend radiation at compact ring radii?
+  \item \emph{Axial confinement and radiation-limited scaling (E3/E3c):} Can adiabatic dimerization grading---by analogy with adiabatic interfaces in 2D topological photonic crystals~\cite{vakulenko2023adiabatic}---overcome the long axial localization length of narrow-gap foundry SSH lattices to reach radiation-limited operation ($Q_{\mathrm{ax}} \ge 10\,Q_{\mathrm{rad}}$), and how does it compare with a deterministic dielectric-mode QL control?
+  \item \emph{Class-resolved 3D disorder sensitivity (E4):} How do first-order shifting-boundary sensitivities~\cite{johnson2002perturbation} and matched common-random-number (CRN) 3D FDTD ensembles split across axial jitter ($\delta x$), lateral jitter ($\delta y$), i.i.d.\ hole-radius error ($\delta r$), and uniform CD etch bias ($\delta b$)? Crucially, how much of the hole-radius contrast reflects sublattice structure versus the smaller foundry-constrained SSH hole radius?
+  \item \emph{3D ring closure (E5):} Do opposite $A$- and $B$-type domain walls remain spectrally isolated when closed onto a compact $R \approx \SI{5}{\micro\meter}$ 3D SOI ring?
+\end{enumerate}
+
+Throughout, we enforce strict numerical candor: every quality factor is paired with its spatial resolution (pixels per minimum hole radius), harmonic-inversion window $T_{\mathrm{harm}}$, half-window estimate $Q_{1/2}$ and drift $\Delta Q_{1/2}$, and resolvability ratio $Q/(\pi f T_{\mathrm{harm}})$. Where resolution sweeps or short ringdowns leave absolute $Q$ uncertain or unresolved, we explicitly decline to rank designs and isolate only the conclusions supported by the data.
+
+% ============================================================================
+\section{Numerical Methods and Verification Framework}
+\label{sec:methods}
+% ============================================================================
+
+\subsection{Electromagnetic Solvers and Loss-Channel Decomposition}
+
+Unit-cell dispersion bands and light-line clearances are computed with the 3D block-iterative plane-wave eigensolver MPB~\cite{johnson2001block} at resolutions \SIrange{32}{48}{\px\per\micro\meter} using refractive indices $n_{\mathrm{Si}}=3.476$ ($\varepsilon_{\mathrm{Si}}=12.083$), $n_{\mathrm{SiN}}=2.00$, and $n_{\mathrm{SiO_2}}=1.444$ near $\lambda_0=\SI{1550}{\nano\meter}$. Bare-waveguide bend losses (E1) are evaluated in cylindrical coordinates in MEEP~\cite{oskooi2010meep} (resolutions \SIrange{30}{60}{\px\per\micro\meter}) by exciting the fundamental quasi-TE mode at fixed azimuthal mode number and extracting $Q_{\mathrm{bend}}$ via harmonic inversion (Harminv)~\cite{mandelshtam1997harmonic}.
+
+Full 3D nanobeam cavities (E3, E3c, E4) and periodic supercells/rings (E5) are simulated in 3D FDTD using MEEP~v1.35.0~\cite{oskooi2010meep} with perfectly matched layers (PML) of thickness \SI{1.0}{\micro\meter} surrounding air/substrate padding (\SI{1.2}{\micro\meter} laterally and vertically), Courant factor $S=0.5$, and subpixel permittivity averaging enabled unless explicitly noted. Nominal straight-beam simulations and the axial ($\delta x$), radius ($\delta r$), and bias ($\delta b$) disorder ensembles exploit a single $Y$-mirror plane with odd parity in MEEP's vector-phase convention (phase $-1$, enforcing even $E_y$ and odd $E_x,E_z$); no $X$-mirror symmetry is imposed on either nominal or disordered beams, and asymmetric air-clad stacks drop $Z$-mirror symmetry. Lateral jitter ($\delta y$) drops the $Y$-mirror plane. Modes are excited by a Gaussian dipole source centered near $f_{\mathrm{cen}}=0.6492\,\mu\mathrm{m}^{-1}$ ($\lambda_{\mathrm{cen}}=\SI{1540.3}{\nano\meter}$, bandwidth $\Delta f \approx 0.042\,\mu\mathrm{m}^{-1}$, $\approx \SI{100}{\nano\meter}$).
+
+Total quality factor $Q_{\mathrm{tot}}$ and resonance frequency $f_0$ are extracted with Harminv over a post-source window $T_{\mathrm{harm}}$ (in MEEP units of $\mu\mathrm{m}/c$; $T_{\mathrm{harm}}=1000$ corresponds to \SI{3.33}{\pico\second}). Loss channels are decomposed via six DFT flux monitors enclosing the cavity box, separating axial end-port power $P_{\mathrm{ax}}$ (through $\pm x$ cross-sections of $1.5 \times 1.22\,\mu\mathrm{m}^2$) from out-of-plane/lateral radiation power $P_{\mathrm{rad}}$:
+\begin{align}
+  \frac{1}{Q_{\mathrm{tot}}} &= \frac{1}{Q_{\mathrm{rad}}} + \frac{1}{Q_{\mathrm{ax}}},
+  \nonumber\\
+  Q_{\mathrm{rad}} &= \frac{Q_{\mathrm{tot}}}{f_{\mathrm{rad}}},
+  \qquad
+  Q_{\mathrm{ax}} = \frac{Q_{\mathrm{tot}}}{1 - f_{\mathrm{rad}}},
+  \label{eq:qsplit}
+\end{align}
+where $f_{\mathrm{rad}} = P_{\mathrm{rad}}/(P_{\mathrm{rad}}+P_{\mathrm{ax}})$ is evaluated over DFT bins within $\pm 3 f_0/Q_{\mathrm{tot}}$ of $f_0$. Because the monitor spectrum uses 101 bins across $\Delta f=0.0423\,\mu\mathrm{m}^{-1}$ (bin pitch $\approx \SI{1.0}{\nano\meter}$), cavities with $Q \sim 10^6$ (linewidth $\sim \SI{1.5e-3}{\nano\meter}$) collapse onto the single nearest DFT bin. Consequently, $P_{\mathrm{ax}}$ at high $Q_{\mathrm{ax}}/Q_{\mathrm{rad}}$ integrates any broadband source transient passing through the end windows within $\pm\SI{0.5}{\nano\meter}$; $Q_{\mathrm{ax}}$ values exceeding $10^7$ should therefore be interpreted as conservative lower bounds on axial confinement rather than three-significant-figure measurements.
+
+\subsection{Harminv Resolvability and Algorithmic Mode Tracking}
+
+A known pitfall of FDTD cavity benchmarking is extrapolating $Q \gg \pi f_0 T_{\mathrm{harm}}$ from short ringdowns~\cite{oskooi2010meep}. For every simulation we record two internal diagnostics: (i) the dimensionless ringdown ratio $Q/(\pi f_0 T_{\mathrm{harm}})$ (with $Q \lesssim 10 \pi f_0 T_{\mathrm{harm}}$ serving as a high-confidence benchmark), and (ii) the half-versus-full window relative drift
+\begin{equation}
+  \Delta Q_{1/2} = \frac{|Q_{\mathrm{full}} - Q_{1/2}|}{|Q_{\mathrm{full}}|},
+\end{equation}
+comparing Harminv over $[0, T_{\mathrm{harm}}/2]$ against $[0, T_{\mathrm{harm}}]$. To evaluate $Q_{1/2}$ consistently for a tracked full-window resonance at $\lambda_{\mathrm{full}}$, we match it to the highest-amplitude half-window Harminv pole within $\pm\SI{1.5}{\nano\meter}$.
+
+Sorting Harminv poles solely by back-extrapolated $t=0$ amplitude structurally favors rapidly decaying continuum transients when a cavity is strongly perturbed. To avoid post-hoc manual mode picking in E4, we apply a single uniform algorithmic mode tracker across all 32 disordered runs: (1) retain Harminv modes with fit error $\mathrm{err} < 2\times 10^{-6}$ within $\pm\max(\SI{15}{\nano\meter}, 0.35|\Delta\lambda_{\mathrm{PT}}|)$ of $\lambda_0 + \Delta\lambda_{\mathrm{PT}}$; (2) if the highest-amplitude mode in this window exhibits $Q < -1.5\times 10^4$ with $\mathrm{err}<10^{-6}$, classify the run as an \emph{unresolved negative-$Q$ Harminv sign flip} (noise around $1/Q \approx 0$ at short $T_{\mathrm{harm}}$); (3) otherwise select the highest-amplitude positive-$Q$ mode in the window. Note that this rule classifies full-window convergence; any run whose matched half-window pole $Q_{1/2}$ is negative or absent is explicitly flagged in Table~\ref{tab:e4}.
+
+\subsection{3D Shifting-Boundary Perturbation Theory}
+
+First-order frequency sensitivities to individual hole perturbations ($\delta r_i, \delta x_i, \delta y_i$) and global CD bias ($\delta b = \delta r_i$ for all $i$) are computed in 3D via the shifting-boundary perturbation integral of Johnson \emph{et al.}~\cite{johnson2002perturbation}:
+\begin{equation}
+  \frac{\delta\omega}{\omega_0} = -\frac{1}{2}\,
+  \frac{\oint_{\partial\Omega} \left(
+    \Delta\varepsilon\,|\mathbf{E}_\parallel|^2 -
+    \Delta(\varepsilon^{-1})\,|\mathbf{D}_\perp|^2
+  \right)\delta h(\mathbf{r})\,dA}
+  {\int \varepsilon(\mathbf{r})\,|\mathbf{E}(\mathbf{r})|^2\,dV},
+  \label{eq:johnson}
+\end{equation}
+evaluated on each cylindrical sidewall ($n_\theta=32$ azimuthal $\times$ $n_z=8$ vertical quadrature points) from a single 3D DFT modal field capture ($T_{\mathrm{dft}}=400$, resolution \SI{29}{\px\per\micro\meter}). Equation~\eqref{eq:johnson} assumes a lossless, non-degenerate mode and first-order linearity in boundary shift $\delta h$; it predicts first-order wavelength shifts $\Delta\lambda_{\mathrm{PT}}$ and root-mean-square sensitivities but does not capture second-order radiation scattering or nonlinear geometric effects, which require 3D FDTD ensembles.
+
+% ============================================================================
+\section{Platform Selection and Foundry-Constrained Unit-Cell Design}
+\label{sec:platform}
+% ============================================================================
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_platform_unitcell.pdf}
+  \caption{Platform selection and foundry-constrained unit-cell design. (a) To-scale central cavity geometries ($|x| \le \SI{2.2}{\micro\meter}$) for the graded SSH nanobeam ($L=\SI{381.5}{\nano\meter}$, $r=\SI{53.4}{\nano\meter}$, $M=4$ ramp, 281 holes, \SI{57.4}{\micro\meter} total cell length; blue circles denote even-$A$ holes, black circles odd-$B$ holes) and the recentered dielectric-mode Quan--Lon\v{c}ar control ($L=\SI{351.1}{\nano\meter}$, $r=\SI{105.3}{\nano\meter}\to\SI{79.8}{\nano\meter}$, 70 holes, \SI{28.2}{\micro\meter}). (b) Bare-waveguide cylindrical bend loss $Q_{\mathrm{bend}}(R)$ (E1) comparing \SI{220}{\nano\meter} SOI and \SI{400}{\nano\meter} SiN; the $R=\SI{5}{\micro\meter}$ air-clad SOI point lies above the Harminv resolvability cap ($Q_{\mathrm{bend}} \gg 10^6$ inferred from $R=\SI{3}{\micro\meter}$). (c) Foundry bandgap atlas (E2/E2b, 200 MPB unit cells) plotting TE-even bandgap $\Delta\lambda$ versus minimum DRC margin (\SI{60}{\nano\meter} SOI / \SI{120}{\nano\meter} SiN rules). All 40 SiN cells fail DRC; the selected E2b core cell ($\star$, $\delta=0.060$, $\Delta\lambda=\SI{33.5}{\nano\meter}$, +\SI{12.5}{\nano\meter} margin) and graded end-mirror cell ($+$, $\delta=0.0992$, $\Delta\lambda=\SI{55.1}{\nano\meter}$, +\SI{5.0}{\nano\meter} margin) are highlighted.}
+  \label{fig:platform}
+\end{figure*}
+
+To anchor the comparison in realistic electron-beam / multi-project wafer silicon photonics rules, we adopt Applied Nanotools (ANT) minimum feature and spacing constraints: minimum hole diameter, hole-to-hole web, and hole-to-edge rail $\ge \SI{60}{\nano\meter}$ on \SI{220}{\nano\meter} SOI and $\ge \SI{120}{\nano\meter}$ on \SI{400}{\nano\meter} SiN.
+
+\subsection{Bare-Waveguide Bend Limits (E1)}
+
+Figure~\ref{fig:platform}(b) summarizes 44 cylindrical-coordinate bend-loss runs across SOI and SiN stacks. On air-clad \SI{220}{\nano\meter} SOI ($w=\SI{0.50}{\micro\meter}$), bare bend radiation reaches $Q_{\mathrm{bend}} = \num{6.42e6}$ at $R=\SI{2.0}{\micro\meter}$ and $\num{5.82e9}$ at $R=\SI{3.0}{\micro\meter}$ (resolution \SI{40}{\px\per\micro\meter}); at $R=\SI{5.0}{\micro\meter}$, $Q_{\mathrm{bend}}$ exceeds the Harminv resolvability cap (returning an unresolved negative pole), confirming negligible bare waveguide bend loss down to $R=\SI{2.0}{\micro\meter}$ for $w=\SI{0.50}{\micro\meter}$ (with $Q_{\mathrm{bend}}=\num{9.58e5}$ at $w=\SI{0.45}{\micro\meter}, R=\SI{2.0}{\micro\meter}$). Oxide-clad SOI shows similarly high bend $Q$ ($1.60\times 10^6$ at $R=\SI{2.0}{\micro\meter}$; $1.91\times 10^8$ at $R=\SI{5.0}{\micro\meter}$, resolution \SI{60}{\px\per\micro\meter}). In contrast, \SI{400}{\nano\meter} SiN requires $R \ge \SI{15}{\micro\meter}$ ($w=\SI{1.6}{\micro\meter}$) to \SI{30}{\micro\meter} ($w=\SI{0.8}{\micro\meter}$) to clear $Q_{\mathrm{bend}} \ge 10^5$.
+
+\subsection{Foundry Bandgap Atlas and Matched Control Construction (E2/E2b)}
+
+An SSH nanobeam unit cell of period $L = a + b$ contains two circular air holes of radius $r$ separated by alternating center-to-center spacings $a = \frac{L}{2}(1+\delta)$ and $b = \frac{L}{2}(1-\delta)$, yielding a minimum inter-hole web $w_{\min} = b - 2r$. Figure~\ref{fig:platform}(c) maps all 200 MPB unit-cell solves across \SI{400}{\nano\meter} SiN and \SI{220}{\nano\meter} SOI:
+\begin{itemize}
+  \item \textbf{SiN \SI{400}{\nano\meter} fails DRC closure (0/40 feasible):} Because of its low index contrast ($n=2.0$ vs.\ $1.444$), Bragg operation near \SI{1550}{\nano\meter} requires $L \approx \SI{500}{\nano\meter}$. Opening a below-light-line dimerization gap with $2r \ge \SI{120}{\nano\meter}$ drives the short web $b - 2r$ below the \SI{120}{\nano\meter} foundry floor across all 40 tested cells.
+  \item \textbf{SOI \SI{220}{\nano\meter} Pareto selection (E2b):} Initial E2 sweeps on \SI{220}{\nano\meter} SOI (36/120 feasible) produced wide gaps up to \SI{59.2}{\nano\meter} on air-clad SOI (vs.\ \SI{42.0}{\nano\meter} on oxide-clad), but all gaps above \SI{40}{\nano\meter} sat within \SI{4.4}{\nano\meter} of the \SI{60}{\nano\meter} DRC floor with hole radii $r=\SIrange{36}{51}{\nano\meter}$. A dedicated high-resolution refinement (E2b, resolution \SI{48}{\px\per\micro\meter}, requiring $r \ge \SI{50}{\nano\meter}$ and DRC margin $\ge \SI{10}{\nano\meter}$) isolated 8 Pareto-optimal cells (37/40 feasible overall).
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{Selected platform, unit-cell, and cavity geometry parameters on air-clad \SI{220}{\nano\meter} SOI ($w=\SI{500}{\nano\meter}$, $t=\SI{220}{\nano\meter}$, \SI{60}{\nano\meter} DRC floor).}
+\label{tab:geometry}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Structure & Period $L$ (nm) & Hole radius $r$ (nm) & Dimerization $\delta$ & TE-even gap (nm) & Min web (nm) & DRC margin (nm) & Holes / Length \\
+\midrule
+SSH core cell (\texttt{a39fa233}) & 381.49 & 53.41 & 0.0600 & 33.47 (2.17\%) & 72.48 & +12.48 & --- \\
+SSH graded mirror (\texttt{0d390d86}) & 381.49 & 53.41 & 0.0992 & 55.08 (3.58\%) & 65.00 & +5.00 & --- \\
+Graded SSH beam ($N_{\mathrm{side}}=70, M=4$) & 381.49 & 53.41 & $0 \to 0.0992$ & $0 \to 55.08$ & 65.00 & +5.00 & 281 / \SI{57.4}{\micro\meter} \\
+QL control (dielectric, $n_{\mathrm{taper}}=20$) & 351.14 & $105.34 \to 79.76$ & 0 (single-hole) & $\gamma_{\max}=0.0671$ & 140.46 & +80.46 & 70 / \SI{28.2}{\micro\meter} \\
+QL control (air mode, $n_{\mathrm{taper}}=20$) & 461.60 & $96.94 \to 141.90$ & 0 (single-hole) & --- & 177.80 & +117.80 & 70 / \SI{34.6}{\micro\meter} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Table~\ref{tab:geometry} lists the resulting geometries used throughout E3--E5. The selected SSH core cell ($L=\SI{381.49}{\nano\meter}$, $r=\SI{53.41}{\nano\meter}$, $\delta_{\mathrm{core}}=0.060$) opens a \SI{33.47}{\nano\meter} TE-even bandgap (\SIrange{1523.8}{1557.2}{\nano\meter}) below the silica light line with +\SI{12.48}{\nano\meter} DRC margin. Holding $(L,r)$ fixed and raising $\delta$ to a \SI{5.0}{\nano\meter} DRC safety floor yields the graded end-mirror cell ($\delta_{\mathrm{mirror}}=0.09923$, $w_{\min}=\SI{65.00}{\nano\meter}$), widening the TE-even bandgap to \SI{55.08}{\nano\meter} (\SIrange{1512.4}{1567.5}{\nano\meter}). Opposite-parity (TE-odd/TM) band clearance was checked only on a nearby $\delta=0.15$, $r=\SI{43.2}{\nano\meter}$, $L=\SI{360}{\nano\meter}$ cell (nearest opposite-parity band at \SI{1312.4}{\nano\meter}, archive key \texttt{b45cd46a}), not on the $\delta=0.060$ core cell or the $\delta_{\mathrm{mirror}}=0.0992$ cell used in E3--E5.
+
+For a conventional benchmark on the identical air-clad SOI stack, we construct a deterministic dielectric-mode Quan--Lon\v{c}ar nanobeam~\cite{quan2011deterministic} (MPB resolution \SI{32}{\px\per\micro\meter}) whose mirror strength $\gamma$ increases linearly over $n_{\mathrm{taper}}=20$ segments ($r=\SI{105.34}{\nano\meter} \to \SI{79.76}{\nano\meter}$ at constant $L=\SI{351.14}{\nano\meter}$, $\gamma_{\max}=0.0671$) flanked by $n_{\mathrm{mirror}}=15$ uniform mirror holes per side (70 holes total, \SI{28.23}{\micro\meter} simulation cell, $w_{\min}=\SI{140.46}{\nano\meter}$). Applying a band-edge offset of \SI{-14.0}{\nano\meter} centers the 3D cavity resonance at \SI{1548.07}{\nano\meter} (+\SI{1.07}{\nano\meter} from \SI{1547}{\nano\meter}; an unshifted offset landed at \SI{1561.9}{\nano\meter} with $Q_{\mathrm{rad}}=3.52\times 10^5$ at $T_{\mathrm{harm}}=1000$). We note an explicit design-effort asymmetry: the QL control follows a published deterministic optimization recipe with target-wavelength recentering, whereas the graded SSH cavity uses a single E2b grid pick with $M=4$ chosen \emph{a priori} (no optimization sweep over $M$, $\delta_{\mathrm{mirror}}$, $r$, or $w$, and no wavelength recentering of its \SI{-4.9}{\nano\meter} detuning).
+
+% ============================================================================
+\section{3D Cavity Architecture, Mirror Grading, and Convergence Audit}
+\label{sec:e3}
+% ============================================================================
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_scaling_convergence.pdf}
+  \caption{3D cavity confinement scaling and numerical convergence audit (E3/E3c). (a) Exponential axial leakage scaling $Q_{\mathrm{axial}}(N_{\mathrm{side}})$ at resolution \SI{29}{\px\per\micro\meter}: step $A$-wall, step $B$-wall, and tanh walls share $\xi \approx 15.4\text{--}16.0$ cells ($3.5\text{--}3.7\times$ per 10 cells) and remain mirror-limited at $N_{\mathrm{side}}=40$, whereas $M=4$ graded dimerization reduces $\xi$ by $\approx 40\%$ to $9.60$ cells ($8.03\times$ per 10 cells, $R^2=0.9996$) and clears $Q_{\mathrm{ax}} \ge 10\,Q_{\mathrm{rad}}$ by $N_{\mathrm{side}}=70$. (b) $Q_{\mathrm{rad}}$ and $Q_{\mathrm{tot}}$ versus $N_{\mathrm{side}}$ at resolution \SI{29}{\px\per\micro\meter}, illustrating the Batch~1 short-ringdown artifact at $T_{\mathrm{harm}}=1000$ ($\Delta Q_{1/2}=46\%$, open circle) settling to a $0.47\%$ plateau at $T_{\mathrm{harm}}=3000$ ($7.61\to 7.64\times 10^5$), alongside the recentered QL control ($1.33\times 10^6$). The shaded band indicates an indicative $\pm 2\times$ grid-discretization band (observed dip in panel (c) is $4.4\times$). (c) Honest E3c resolution sweep ($T_{\mathrm{harm}}=1500$): $Q_{\mathrm{rad}}$ exhibits non-monotonic variations at resolution \SI{38}{\px\per\micro\meter} ($4.4\times$ SSH dip, $2.5\times$ QL dip), numerical blow-ups at resolutions 36 and 43, and an unresolved negative $Q_{1/2}$ for QL at resolution 40; wavelengths shift by up to \SI{5.4}{\nano\meter} (SSH) and \SI{2.8}{\nano\meter} (QL).}
+  \label{fig:scaling}
+\end{figure*}
+
+\subsection{Adiabatic Dimerization Grading Compresses the SSH Mirror}
+
+Uniform-mirror SSH domain walls (step $A$, step $B$, and tanh profiles built from the $\delta=0.060$ core cell) land within \SIrange{0.2}{4.5}{\nano\meter} of \SI{1547}{\nano\meter} in 3D FDTD at resolution \SI{29}{\px\per\micro\meter}, but remain severely mirror-limited up to $N_{\mathrm{side}}=40$ ($Q_{\mathrm{ax}} \le 3.63\times 10^3$ versus $Q_{\mathrm{rad}} = 1.05\text{--}3.91\times 10^5$). Fitting the exponential axial confinement law
+\begin{equation}
+  Q_{\mathrm{ax}}(N_{\mathrm{side}}) = Q_0 \exp\!\left(\frac{2 N_{\mathrm{side}}}{\xi}\right)
+  \label{eq:qax}
+\end{equation}
+yields localization lengths $\xi = 15.43$, $15.99$, and $15.80$ unit cells (\SIrange{5.88}{6.10}{\micro\meter}, $R^2 \ge 0.9998$) for the step-$A$, step-$B$, and tanh walls, respectively, corresponding to only $3.49\text{--}3.66\times$ growth in $Q_{\mathrm{ax}}$ per 10 mirror periods [Fig.~\ref{fig:scaling}(a)]. Reaching radiation-limited operation ($Q_{\mathrm{ax}} \ge 10\,Q_{\mathrm{rad}}$) with uniform $\delta=0.060$ mirrors would require $N_{\mathrm{side}} \gtrsim 90$ ($\sim \SI{70}{\micro\meter}$).
+
+To compress the mirror without introducing abrupt radiation-inducing Fourier components inside the light cone, we construct the graded SSH beam: dimerization ramps linearly from $\delta_{\mathrm{wall}}=0$ at the central hole to $\delta_{\mathrm{mirror}}=0.09923$ across $M=4$ unit cells on each side, then stays constant at $\delta_{\mathrm{mirror}}$ through $N_{\mathrm{side}}$ periods. Across $N_{\mathrm{side}}=20\text{--}70$, the graded SSH cavity follows Eq.~\eqref{eq:qax} with $R^2=0.99958$, increasing $Q_{\mathrm{ax}}$ by $8.03\times$ per 10 cells and reducing the localization length by $38\text{--}40\%$ to $\xi = 9.60$ cells (\SI{3.66}{\micro\meter}).
+
+\subsection{Ringdown Convergence, Spectral Cleanliness, and Unconverged Grid Audit}
+
+Table~\ref{tab:e3} reports every key 3D nanobeam simulation together with its full spatial and temporal diagnostics, directly extracted from the archived JSON outputs. Two methodological lessons emerge immediately.
+
+First, short Harminv windows produce severe upward $Q$ bias once $Q$ approaches $10^6$. In our initial Batch~1 run ($T_{\mathrm{harm}} = 1000$), the graded SSH cavity at $N_{\mathrm{side}}=60$ returned an apparent $Q_{\mathrm{rad}}=1.24\times 10^6$ ($Q_{\mathrm{tot}}=1.00\times 10^6$) with $\Delta Q_{1/2}=46.3\%$ and $Q/(\pi f T_{\mathrm{harm}})=490.7$. Extending to $T_{\mathrm{harm}}=3000$ collapsed $\Delta Q_{1/2}$ to $6.5\%$ ($N_{\mathrm{side}}=60$) and $7.4\%$ ($N_{\mathrm{side}}=70$), settling $Q_{\mathrm{rad}}$ onto a $0.47\%$ plateau between $N_{\mathrm{side}}=60$ ($7.61\times 10^5$) and $N_{\mathrm{side}}=70$ ($7.64\times 10^5$, $Q_{\mathrm{tot}}=7.42\times 10^5$, $Q_{\mathrm{ax}}/Q_{\mathrm{rad}}=33.6$). Even at $T_{\mathrm{harm}}=3000$, however, $Q/(\pi f T_{\mathrm{harm}})$ remains 121.5 (graded SSH) and 218.7 (QL), well above the conservative threshold of $10$; residual ringdown extrapolation error cannot be bounded solely by $\Delta Q_{1/2}$.
+
+Second, the E3c spatial-resolution sweep (resolutions 29, 36, 38, 40, and \SI{43}{\px\per\micro\meter}, $T_{\mathrm{harm}}=1500$) \emph{did not achieve formal grid convergence}. Resolutions 36 and 43 diverged (NaN/Inf) on both cavities with subpixel permittivity averaging enabled (independent of Courant factors 0.35--0.50; staircased simulations without subpixel averaging were stable in diagnostic tests, though their full convergence curve was not run). Across the three stable grids [Fig.~\ref{fig:scaling}(c)], the graded SSH cavity ($N_{\mathrm{side}}=70$) gave $Q_{\mathrm{rad}} = 7.64\times 10^5$ (res 29), $1.75\times 10^5$ (res 38, a $4.4\times$ dip), and $7.70\times 10^5$ (res 40, $\Delta Q_{1/2}=26.0\%$), with $\lambda_0$ shifting by +\SI{5.4}{\nano\meter} from res 29 to 38 and +\SI{4.4}{\nano\meter} from res 29 to 40 (\SI{1542.11}{\nano\meter} $\to$ \SI{1547.50}{\nano\meter} $\to$ \SI{1546.49}{\nano\meter}). The QL control gave $Q_{\mathrm{rad}} = 1.33\times 10^6$ (res 29), $5.27\times 10^5$ (res 38, $\Delta Q_{1/2}=42.4\%$), and an unresolved negative $Q_{1/2}=-9.33\times 10^5$ at res 40 ($\lambda_0=\SI{1548.07}{\nano\meter} \to \SI{1545.32}{\nano\meter} \to \SI{1547.81}{\nano\meter}$).
+
+Crucially, at the common baseline resolution \SI{29}{\px\per\micro\meter}, the smaller SSH hole radius ($r=\SI{53.4}{\nano\meter}$) spans only \SI{1.55}{\px}/$r_{\min}$, compared with \SI{2.31}{\px}/$r_{\min}$ (\SI{3.05}{\px} at the cavity center) for the dielectric QL control. Because the observed grid-to-grid swings ($2.5\text{--}4.4\times$) exceed the single-grid nominal ratio between QL ($1.33\times 10^6$) and graded SSH ($7.64\times 10^5$), \emph{we explicitly refrain from ranking the two designs on nominal $Q_{\mathrm{rad}}$} and assign a systematic discretization uncertainty of at least a factor of two to all absolute $Q$ values at resolution \SI{29}{\px\per\micro\meter}.
+
+Two structural contrasts survive the single-grid uncertainty: (i) the QL beam is half as long (\SI{28.2}{\micro\meter}, 70 holes vs.\ \SI{57.4}{\micro\meter}, 281 holes for graded SSH) and holds $2.2\times$ larger minimum silicon webs (\SI{140.5}{\nano\meter} vs.\ \SI{65.0}{\nano\meter}); (ii) conversely, the graded SSH cavity ($N_{\mathrm{side}}=70$) exhibits no secondary Harminv resonance (amplitude $>0.25$) within the $\pm\SI{50}{\nano\meter}$ source bandwidth, whereas the dielectric-mode QL control ($n_{\mathrm{taper}}=20$) supports a pronounced higher-order taper mode at \SI{1567.13}{\nano\meter} ($Q=2.10\times 10^5$, amplitude $0.70$, with an additional resolved mode at \SI{1571.05}{\nano\meter} in $n_{\mathrm{taper}}=30$).
+
+\begin{table*}[t]
+\centering
+\caption{Complete 3D FDTD diagnostic table for nominal confinement scaling (E3) and resolution sweeps (E3c), regenerated verbatim from the archived JSON outputs. Every reported $Q$ is accompanied by pixel density per minimum hole radius ($\mathrm{px}/r_{\min}$) and per period ($\mathrm{px}/L$), Harminv window $T_{\mathrm{harm}}$, half-window $Q_{1/2}$, drift $\Delta Q_{1/2}$, resolvability ratio $Q/(\pi f T_{\mathrm{harm}})$, fit error, and amplitude. Resolutions 36 and 43 diverged (NaN/Inf) with subpixel averaging on both cavities.}
+\label{tab:e3}
+\setlength{\tabcolsep}{3.0pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccccccccc@{}}
+\toprule
+Design / Variant & res & $\frac{\mathrm{px}}{r_{\min}}$ & $\frac{\mathrm{px}}{L}$ & $T_{\mathrm{harm}}$ & $\lambda_0$ (nm) & $Q_{\mathrm{tot}}$ & $Q_{\mathrm{rad}}$ & $\frac{Q_{\mathrm{ax}}}{Q_{\mathrm{rad}}}$ & $Q_{1/2}$ & $\Delta Q_{1/2}$ & $\frac{Q}{\pi f T}$ & err & amp \\
+\midrule
+\texttt{ssh\_graded} $N_{40}$ & 29 & 1.55 & 11.1 & 1000 & 1542.14 & \num{4.94e4} & \num{7.36e5} & 0.072 & \num{4.86e4} & 1.6\% & 24.2 & \num{3.33e-8} & 10.1 \\
+\texttt{ssh\_graded} $N_{50}$ & 29 & 1.55 & 11.1 & 1000 & 1542.14 & \num{3.26e5} & \num{9.35e5} & 0.535 & \num{2.76e5} & 15.3\% & 159.9 & \num{3.50e-8} & 10.2 \\
+\texttt{ssh\_graded} $N_{60}$ (B1) & 29 & 1.55 & 11.1 & 1000 & 1542.14 & \num{1.00e6} & \num{1.24e6} & 4.22 & \num{5.37e5} & 46.3\% & 490.7 & \num{3.49e-8} & 10.2 \\
+\texttt{ssh\_graded} $N_{60}$ (B2A) & 29 & 1.55 & 11.1 & 3000 & 1542.11 & \num{6.21e5} & \num{7.61e5} & 4.44 & \num{5.81e5} & 6.5\% & 101.6 & \num{3.81e-9} & 10.2 \\
+\textbf{\texttt{ssh\_graded} $N_{70}$ (B2A)} & \textbf{29} & \textbf{1.55} & \textbf{11.1} & \textbf{3000} & \textbf{1542.11} & \textbf{\num{7.42e5}} & \textbf{\num{7.64e5}} & \textbf{33.6} & \textbf{\num{6.88e5}} & \textbf{7.4\%} & \textbf{121.5} & \textbf{\num{3.80e-9}} & \textbf{10.2} \\
+\texttt{ssh\_graded} $N_{70}$ (E3c) & 38 & 2.03 & 14.5 & 1500 & 1547.50 & \num{1.73e5} & \num{1.75e5} & 73.4 & \num{1.44e5} & 16.6\% & 56.7 & \num{3.89e-9} & 9.00 \\
+\texttt{ssh\_graded} $N_{70}$ (E3c) & 40 & 2.14 & 15.3 & 1500 & 1546.49 & \num{7.33e5} & \num{7.70e5} & 20.3 & \num{9.24e5} & 26.0\% & 240.7 & \num{6.81e-10} & 10.2 \\
+\midrule
+\texttt{quan\_loncar} air $n_{20}$ & 29 & 2.81 & 13.4 & 1000 & 1545.48 & \num{2.84e4} & \num{2.84e4} & 840 & \num{2.87e4} & 1.2\% & 14.0 & \num{1.12e-9} & 8.94 \\
+\texttt{quan\_loncar} diel $n_{20}$ (B1) & 29 & 2.35 & 10.4 & 1000 & 1561.92 & \num{3.52e5} & \num{3.52e5} & 9069 & \num{3.15e5} & 10.5\% & 174.8 & \num{1.99e-8} & 2.60 \\
+\textbf{\texttt{quan\_loncar} diel $n_{20}$ (B2A)} & \textbf{29} & \textbf{2.31} & \textbf{10.2} & \textbf{3000} & \textbf{1548.07} & \textbf{\num{1.33e6}} & \textbf{\num{1.33e6}} & \textbf{2120} & \textbf{\num{1.28e6}} & \textbf{3.7\%} & \textbf{218.7} & \textbf{\num{3.76e-10}} & \textbf{5.59} \\
+\texttt{quan\_loncar} diel $n_{30}$ (B2A) & 29 & 2.31 & 10.2 & 3000 & 1546.11 & \num{1.18e6} & \num{1.18e6} & \num{1.6e4} & \num{1.53e6} & 29.7\% & 193.1 & \num{2.35e-9} & 5.00 \\
+\texttt{quan\_loncar} diel $n_{20}$ (E3c) & 38 & 3.03 & 13.3 & 1500 & 1545.32 & \num{5.27e5} & \num{5.27e5} & 5721 & \num{7.50e5} & 42.4\% & 172.7 & \num{8.41e-9} & 7.98 \\
+\texttt{quan\_loncar} diel $n_{20}$ (E3c) & 40 & 3.19 & 14.0 & 1500 & 1547.81 & unres.$^\dagger$ & unres.$^\dagger$ & 445 & $-\num{9.33e5}$ & 100.1\% & --- & \num{1.72e-9} & 6.58 \\
+\bottomrule
+\multicolumn{14}{@{}l@{}}{\footnotesize $^\dagger$At $\mathrm{res}=40, T_{\mathrm{harm}}=1500$, Harminv returned $Q_{1/2}=-\num{9.33e5}$ and $Q_{\mathrm{full}}=+\num{9.48e8}$ (unresolved sign flip).}
+\end{tabular}%
+}
+\end{table*}
+
+% ============================================================================
+\section{Disorder Sensitivity: Perturbation Theory and Matched 3D FDTD Ensembles}
+\label{sec:e4}
+% ============================================================================
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_sublattice_sens3d.pdf}
+  \caption{3D shifting-boundary perturbation theory (resolution \SI{29}{\px\per\micro\meter}). (a) Linear per-hole radius sensitivity $|\partial f/\partial r_i|$ in the graded SSH cavity ($N_{\mathrm{side}}=70$) colored by hole parity: even-ordinal ($A$) holes exceed odd-ordinal ($B$) holes by $6.64:1$ at the cavity center ($97.4\%$ of $\sum(\partial f/\partial r_i)^2$), with exponential envelope decay $\xi_{\mathrm{field}}=\SI{3.70}{\micro\meter}$ matching the E3 $Q_{\mathrm{ax}}$ decay (\SI{3.66}{\micro\meter}) within $1\%$. (b) Linear axial-position sensitivity $|\partial f/\partial x_i|$ contrasting graded SSH (peaked on odd nodal holes, vanishing at $x=0$ by symmetry) against QL. (c) Absolute ($\mathrm{nm/nm}$) versus fractional (per $1\%$ hole spacing or hole radius) RMS wavelength sensitivity: normalizing by hole radius shifts the $1.64\times$ absolute radius ratio into a $0.84\times$ fractional ratio, while the axial placement ratio sharpens from $0.70\times$ to $0.38\times$.}
+  \label{fig:sens3d}
+\end{figure*}
+
+\subsection{First-Order 3D Sensitivities: Standing-Wave Alternation and Feature-Size Normalization}
+\label{sec:sens3d}
+
+Figure~\ref{fig:sens3d} and Table~\ref{tab:sens3d} summarize the 3D shifting-boundary perturbation integrals for the graded SSH ($N_{\mathrm{side}}=70$) and dielectric-mode QL ($n_{\mathrm{taper}}=20$) cavities. In graded SSH, the linear per-hole radius sensitivity $|\partial f/\partial r_i|$ alternates strongly between even- and odd-ordinal holes [Fig.~\ref{fig:sens3d}(a)]: at the center, $|\partial f/\partial r_0|=0.1628$ versus $|\partial f/\partial r_{\pm 1}|=0.0245$ (linear peak ratio $6.64:1$, $\ell_1$-sum ratio $5.91:1$, quadratic weight $\sum_{\mathrm{even}} g_r^2 / \sum g_r^2 = 97.37\%$). Exponential fitting of the even-hole envelope yields $\xi_{\mathrm{field}}=\SI{3.70}{\micro\meter}$, in $0.9\%$ agreement with the mirror-scaling length $\xi_{\mathrm{E3}}=\SI{3.66}{\micro\meter}$. Conversely, axial position sensitivity $|\partial f/\partial x_i|$ vanishes by mirror symmetry at $x=0$ ($2.6\times 10^{-5}$) and peaks on odd-ordinal nodal holes ($81.78\%$ of $\sum g_x^2$), where the gradient $\partial |\mathbf{E}|^2/\partial x$ is largest [Fig.~\ref{fig:sens3d}(b)].
+
+We interpret this alternation cautiously. Because $\delta_{\mathrm{wall}}=0$ makes the central cells locally uniform with period $L/2$, a mid-gap standing wave at $k=\pi/L$ naturally places electric-field antinodes on every second hole and nodes on the intervening holes, with the Bragg phase of the dimerized mirror selecting the even sublattice. In a real 3D dielectric lattice, on-site hole perturbations break exact chiral symmetry ($d_0, d_z \neq 0$ in a tight-binding mapping), explaining why the linear contrast is $6.64:1$ rather than infinite. Because we did not compute shifting-boundary sensitivities for a non-topological period-defect cavity in the same lattice, we present the $6.64:1$ alternation as a 3D standing-wave / sublattice field structure rather than an exclusively topological invariant. We also note that the DFT field pass stored total modal energy $U=\int\varepsilon|\mathbf{E}|^2\,dV$ but not $\max(\varepsilon|\mathbf{E}|^2)$, so effective mode volume $V_{\mathrm{eff}}$ and Purcell figure of merit $Q/V_{\mathrm{eff}}$ were not extracted; the larger hole participation ratios of graded SSH ($\mathrm{IPR}_r = 14.5$ vs.\ $11.2$; $\mathrm{IPR}_x = 24.1$ vs.\ $15.7$) indicate a $\sim 1.3\text{--}1.5\times$ more delocalized axial envelope.
+
+A key contrast emerges when normalizing first-order sensitivities by physical feature size [Fig.~\ref{fig:sens3d}(c) and Table~\ref{tab:sens3d}]:
+\begin{itemize}
+  \item In \textbf{absolute units} ($\mathrm{nm/nm}$), graded SSH is $1.43\times$ less sensitive to axial hole jitter ($0.0836$ vs.\ $0.1196\,\mathrm{nm/nm}$), but $1.64\times$ \emph{more} sensitive to i.i.d.\ hole-radius error ($1.161$ vs.\ $0.706\,\mathrm{nm/nm}$) and $2.24\times$ more sensitive to uniform CD bias ($-6.41$ vs.\ $-2.86\,\mathrm{nm/nm}$). Both cavities have exact first-order zero sensitivity to lateral jitter ($|\partial f/\partial y| \le 2.5\times 10^{-17}$) by $Y$-mirror symmetry.
+  \item In \textbf{fractional units} (per $1\%$ of each hole's radius $r_i$ or median hole spacing $s$), graded SSH exhibits \emph{lower} first-order sensitivity than QL on both hole-radius error ($0.620$ vs.\ $0.739\,\mathrm{nm}$ per $1\%\,r$, ratio $0.839\times$) and axial spacing jitter ($0.160$ vs.\ $0.420\,\mathrm{nm}$ per $1\%\,s$, ratio $0.380\times$).
+\end{itemize}
+This normalization highlights a geometric confound: the absolute hole-radius sensitivity penalty of graded SSH is consistent with its $\approx 2\times$ smaller foundry-constrained hole radius ($r_{\mathrm{eff}}=\SI{53.4}{\nano\meter}$ vs.\ \SI{104.7}{\nano\meter} for QL, giving nearly twice the fractional perturbation $\delta r/r$ at fixed $\delta r$), whereas the axial placement advantage persists under both absolute and fractional measures.
+
+\begin{table}[t]
+\centering
+\caption{First-order 3D shifting-boundary perturbation theory (resolution \SI{29}{\px\per\micro\meter}) in both absolute ($\mathrm{nm/nm}$) and fractional (per $1\%$ feature size) units.}
+\label{tab:sens3d}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric & QL & Graded SSH & Ratio (SSH/QL) \\
+\midrule
+Effective hole radius $r_{\mathrm{eff}}$ (nm) & 104.7 & 53.4 & 0.510 \\
+Median hole spacing $s$ (nm) & 351.1 & 190.7 & 0.543 \\
+RMS $\partial\lambda/\partial x$ (nm/nm) & 0.1196 & \textbf{0.0836} & \textbf{0.699} \\
+RMS $\partial\lambda/\partial r$ (nm/nm) & \textbf{0.7064} & 1.1610 & 1.644 \\
+Uniform $\partial\lambda/\partial b$ (nm/nm) & \textbf{$-2.8640$} & $-6.4101$ & 2.238 \\
+RMS shift per $1\%$ spacing (nm) & 0.4200 & \textbf{0.1595} & \textbf{0.380} \\
+RMS shift per $1\%$ radius (nm) & 0.7393 & \textbf{0.6200} & \textbf{0.839} \\
+Participation ratio $\mathrm{IPR}_r$ / $\mathrm{IPR}_x$ & 11.2 / 15.7 & 14.5 / 24.1 & 1.29 / 1.54 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Matched CRN 3D FDTD Disorder Ensembles (E4)}
+\label{sec:e4_fdtd}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_disorder_fdtd.pdf}
+  \caption{Matched CRN 3D FDTD disorder ensembles ($N=4$ realizations per class at $\sigma=\SI{10}{\nano\meter}$, resolution \SI{29}{\px\per\micro\meter}, $T_{\mathrm{harm}}=400$, 32 runs total). (a) Tracked $Q_{\mathrm{tot}}$ per realization using the uniform algorithmic mode tracker. Filled markers denote DRC-clean perturbed layouts; open circles denote DRC-violating SSH layouts ($w_{\min}$ down to \SI{10.0}{\nano\meter}); crosses ($\times$) mark the 3/8 uniform-bias runs whose primary defect poles flipped to negative $Q$ at $T_{\mathrm{harm}}=400$. The dotted line marks $10\pi f_0 T_{\mathrm{harm}}\approx 8.2\times 10^3$. (b) Tracked 3D FDTD wavelength shift $\Delta\lambda_{\mathrm{FDTD}}$ versus first-order PT prediction $\Delta\lambda_{\mathrm{PT}}$ across all 4 classes, printing Pearson $r$ and linear slope $m$ for each subset.}
+  \label{fig:e4}
+\end{figure*}
+
+To evaluate second-order radiation losses directly in 3D FDTD, we simulated 32 perturbed cavities: 4 pre-specified disorder classes ($\delta x$, $\delta y$, $\delta r$, $\delta b$) $\times$ 4 seeds ($k=0\dots 3$) $\times$ 2 designs at $\sigma=\SI{10}{\nano\meter}$, resolution \SI{29}{\px\per\micro\meter}, $T_{\mathrm{harm}}=400$. This large perturbation amplitude was chosen to depress $Q$ into a window accessible at $T_{\mathrm{harm}}=400$, and introduces three explicit limitations that must be weighed alongside every ratio in Table~\ref{tab:e4}:
+\begin{enumerate}
+  \item \textbf{Sample size ($N=4$) and multiplicity:} The minimum possible two-sided exact sign-test $p$-value is $2\times 0.5^4 = 0.125$. Furthermore, CRN seeds index hole ordinals across two lattices with different hole counts (281 vs.\ 70), so pairing is partial. We report all individual per-seed ratios alongside paired $\log_{10} Q$ $t$-tests (uncorrected and Holm--Bonferroni adjusted across the four pre-specified $Q$ classes, with uniform bias contributing an untestable null) and exact sign tests.
+  \item \textbf{Harminv ringdown limits at $T_{\mathrm{harm}}=400$:} Here $10\pi f_0 T_{\mathrm{harm}} \approx 8.2\times 10^3$. Every graded SSH $\delta y$ realization sits at $Q/(\pi f T) = 52\text{--}88$ (vs.\ $5\text{--}16$ for QL), and 9 of the 29 full-window-resolved runs exhibit negative or absent matched half-window $Q_{1/2}$ ($\Delta Q_{1/2} \ge 95\%$, marked with $\ddagger$ in Table~\ref{tab:e4}; raw un-matched \texttt{modes\_half[0]} flags 11/29).
+  \item \textbf{DRC violations at $\sigma=\SI{10}{\nano\meter}$:} All 16 QL perturbed geometries remained DRC-clean ($w_{\min} \ge \SI{105.3}{\nano\meter}$, minimum hole diameter $d_{\min} \ge \SI{99.1}{\nano\meter}$), whereas 0/4 graded SSH $\delta x$ realizations ($w_{\min}=\SIrange{10.0}{38.5}{\nano\meter}$) and 0/4 graded SSH $\delta r$ realizations ($d_{\min}=\SIrange{46}{51}{\nano\meter}$) satisfied the \SI{60}{\nano\meter} rule, with minimum webs below one Yee pixel (\SI{34.5}{\nano\meter}). Notably, lateral jitter ($\delta y$) remained 4/4 DRC-clean on both cavities even at $\sigma=\SI{10}{\nano\meter}$.
+\end{enumerate}
+
+Applying the uniform algorithmic mode tracker resolves full-window positive-$Q$ defect modes on 29/32 runs and flags exactly 3/8 uniform-bias runs as unresolved negative-$Q$ Harminv sign flips (QL $k=3$: $Q=-5.65\times 10^6$; SSH $k=0$: $Q=-3.00\times 10^5$ at \SI{1572.7}{\nano\meter}; SSH $k=1$: $Q=-1.95\times 10^4$ at \SI{1584.8}{\nano\meter}, which lies $0.43\,\Delta f$ from the source center). On SSH $\delta x$, $k=1$, the uniform $\mathrm{err} < 2\times 10^{-6}$ rule automatically rejects the decaying continuum transient at \SI{1518.4}{\nano\meter} ($Q=117, \mathrm{err}=1.14\times 10^{-5}$) and selects the physical defect mode at \SI{1542.94}{\nano\meter} ($Q=11{,}658$, matched $\Delta Q_{1/2}=6.8\%, \mathrm{err}=1.26\times 10^{-7}$).
+
+\begin{table*}[t]
+\centering
+\caption{Matched CRN 3D FDTD disorder ensembles ($N=4$ per class, $\sigma=\SI{10}{\nano\meter}$, resolution \SI{29}{\px\per\micro\meter}, $T_{\mathrm{harm}}=400$). Tracked quantities use the uniform algorithmic mode tracker. Harmonic mean $Q_h = (\frac{1}{N}\sum Q_k^{-1})^{-1}$. Holm--Bonferroni $p_{\mathrm{Holm}}$ adjusts across all $m=4$ pre-specified $Q$ classes (uniform bias contributes an untestable null); exact two-sided sign-test $p=0.125$ whenever one design wins 4/4 seeds. Per-seed $\Delta Q_{1/2}$ uses highest-amplitude half-window matching within $\pm\SI{1.5}{\nano\meter}$; $\ddagger$ marks negative or absent $Q_{1/2}$.}
+\label{tab:e4}
+\setlength{\tabcolsep}{2.5pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccccccc@{}}
+\toprule
+Class & Design & Tracked $Q_h$ & Per-seed $Q_k$ & Ratio $\frac{\mathrm{SSH}}{\mathrm{QL}}$ & $p_t$ ($p_{\mathrm{Holm}}$) & DRC & Per-seed $\Delta Q_{1/2}$ (\%) & Max $\frac{Q}{\pi f T}$ & $\sigma_\lambda$ / $\overline{\Delta\lambda}$ (nm) & PT $r$ / $m$ \\
+\midrule
+$\delta x$ & QL & 3,055 & 2828, 4735, 1792, 5357 & 5.90, 2.46, 11.17, 3.23 & 0.0187 & 4/4 & 6.7, 4.0, 6.2, 8.4 & 6.6 & 2.51 / $-6.67$ & 0.238 / 3.76 \\
+ & SSH & \textbf{15,781}$^\star$ & 16681, 11658$^\star$, 20028, 17298 & ($Q_h$ ratio: 5.17) & (0.056) & 0/4 & 23.6, 6.8, 1.6, 5.9 & 24.6 & \textbf{0.63} / $+1.47$ & 0.001 / 0.58 \\
+\midrule
+$\delta y$ & QL & 6,835 & 6665, 4225, 13161, 8164 & 7.43, 15.71, 5.43, 5.17 & 0.0042 & 4/4 & 5.8, 5.9, 15.5, 125$^\ddagger$ & 16.2 & \textbf{0.13} / $-0.21$ & PT $\equiv 0$ \\
+ & SSH & \textbf{54,842} & 49549, 66361, 71496, 42196 & ($Q_h$ ratio: 8.02) & (0.017) & 4/4 & 5.4, 4.4, 15.3, 337$^\ddagger$ & 87.9 & 0.66 / $+2.00$ & PT $\equiv 0$ \\
+\midrule
+$\delta r$ & QL & \textbf{4,469} & 10311, 7265, 3612, 2607 & 0.22, 0.25, 0.64, 0.86 & 0.081 & 4/4 & 308$^\ddagger$, 156$^\ddagger$, 5.1, ---$^\ddagger$ & 12.7 & 12.01 / $-10.02$ & 0.964 / 1.82 \\
+ & SSH & 2,146 & 2259, 1848, 2314, 2231 & ($Q_h$ ratio: 0.48) & (0.162) & 0/4 & 34.6, 0.5, 22.4, 1.2 & 2.8 & 9.78 / $-0.72$ & 0.998 / 0.81 \\
+\midrule
+$\delta b$ & QL & unres.$^\dagger$ & 148k, 62k, 179k, [$-5.65$M] & --- & --- & 4/4 & 152$^\ddagger$, 237$^\ddagger$, 95.2, ---$^\dagger$ & 218 & \textbf{16.08} / $+3.72$ & 0.999 / 0.87 \\
+ & SSH & unres.$^\dagger$ & [$-300$k], [$-19.5$k], 467k, 705k & --- & --- & 3/4 & ---$^\dagger$, ---$^\dagger$, 38.5, 104$^\ddagger$ & 867 & 35.37 / $+9.60$ & 0.999 / 0.86 \\
+\bottomrule
+\multicolumn{11}{@{}l@{}}{\footnotesize $^\star$Raw amplitude-sorted primary on $\delta x, k=1$ selected a decaying transient ($Q=117$, raw $Q_h=460$); algorithmic tracker selects the defect mode ($Q=11{,}658$).}\\
+\multicolumn{11}{@{}l@{}}{\footnotesize $^\dagger$3/8 uniform-bias defect poles flip to negative $Q$ at $T_{\mathrm{harm}}=400$; the single both-resolved pair ($k=2$) does not favor QL.}
+\end{tabular}%
+}
+\end{table*}
+
+Even with these caveats weighted conservatively, Table~\ref{tab:e4} and Fig.~\ref{fig:e4} reveal a consistent empirical bifurcation by disorder class:
+\begin{enumerate}
+  \item \textbf{Placement jitter favors graded SSH (8/8 matched realizations):} Under axial jitter ($\delta x$)---the only class in which all four pairs satisfy $\Delta Q_{1/2}<30\%$ on both cavities---graded SSH retains higher $Q$ on all 4/4 seeds (per-seed ratios $2.46\text{--}11.17\times$, harmonic-mean ratio $5.17\times$, $p_t=0.0187$, $p_{\mathrm{Holm}}=0.056$, exact sign-test $p=0.125$) and smaller wavelength spread ($\sigma_\lambda = \SI{0.63}{\nano\meter}$ vs.\ \SI{2.51}{\nano\meter}). Under DRC-clean lateral jitter ($\delta y$), graded SSH again wins 4/4 seeds (per-seed ratios $5.17\text{--}15.71\times$, harmonic-mean ratio $8.02\times$, $p_t=0.0042$, $p_{\mathrm{Holm}}=0.017$, sign-test $p=0.125$). Three pairs ($k=0,1,2$) satisfy $\Delta Q_{1/2} < 16\%$ under matched half-window tracking (though raw un-matched \texttt{modes\_half[0]} is negative on 3/4 QL runs, leaving $k=1$ at $15.7\times$ as the only unambiguously clean pair under both rules), and the SSH branch sits at elevated $Q/(\pi f T) = 52\text{--}88$; the exact magnitude is therefore indicative only.
+  \item \textbf{Hole-radius jitter favors QL in absolute nanometers (4/4 realizations):} At $\sigma_r=\SI{10}{\nano\meter}$ ($19\%$ of SSH's $r$ vs.\ $9.5\text{--}12.5\%$ of QL's $r$), QL retains $2.08\times$ higher harmonic-mean $Q$ (per-seed SSH/QL ratios $0.22\text{--}0.86\times$, $p_t=0.081$, $p_{\mathrm{Holm}}=0.162$; only seed $k=2$ satisfies $\Delta Q_{1/2}<30\%$ on both cavities). Consistent with Section~\ref{sec:sens3d}, this reflects both on-site hole perturbations and the $\approx 2\times$ larger fractional perturbation experienced by the smaller SSH holes.
+  \item \textbf{Uniform CD bias favors QL on wavelength stability ($2.20\times$), with $Q$ unresolved:} Tracked FDTD shifts correlate linearly with PT across a \SI{90}{\nano\meter} span ($r=0.999$, slopes $0.86\text{--}0.87$), confirming QL's $2.20\times$ tighter wavelength spread ($\sigma_\lambda = \SI{16.08}{\nano\meter}$ vs.\ \SI{35.37}{\nano\meter}). Because 3/8 runs suffered negative-$Q$ sign flips at $T_{\mathrm{harm}}=400$, we treat uniform-bias $Q$ as inconclusive; the single seed resolved on both sides ($k=2$, $\delta b \approx +\SI{6.2}{\nano\meter}$: graded SSH $4.7\times 10^5$ at $\Delta Q_{1/2}=39\%$ vs.\ QL $1.8\times 10^5$ at $\Delta Q_{1/2}=95\%$) does not indicate a QL $Q$ advantage.
+  \item \textbf{Nonlinear frequency shifts at $\sigma=\SI{10}{\nano\meter}$:} Figure~\ref{fig:e4}(b) shows that while linear PT tracks $\delta b$ and $\delta r$ closely ($r=0.964\text{--}0.999$), first-order PT has essentially zero correlation with $\delta x$ shifts at $\sigma=\SI{10}{\nano\meter}$ ($r=0.001$ SSH, $r=0.238$ QL), confirming that $\sigma=\SI{10}{\nano\meter}$ lies outside the linear regime for axial shifts. Mean FDTD residuals ($\overline{\Delta\lambda_{\mathrm{FDTD}}-\Delta\lambda_{\mathrm{PT}}}$) show a \SI{-5.3}{\nano\meter} ($\delta x$) to \SI{-5.7}{\nano\meter} ($\delta r$) blueshift in QL (inflating QL's $\delta r$ PT slope to $1.82$), whereas SSH residuals are +\SI{1.1}{\nano\meter} ($\delta x$), +\SI{2.0}{\nano\meter} ($\delta y$), and \SI{-0.5}{\nano\meter} ($\delta r$). A geometric mean hole-area shift $\sigma_r^2/(2r_{\mathrm{eff}})\cdot\partial\lambda/\partial b$ predicts \SI{-1.37}{\nano\meter} for QL and \SI{-6.00}{\nano\meter} for SSH---the reverse ordering of the observed $\delta r$ residuals---so the area term alone cannot account for either. Second-order level repulsion from QL's red-side dielectric taper continuum (observed at \SIrange{1559}{1590}{\nano\meter}) remains a candidate mechanism to test in smaller-$\sigma$ ensembles.
+\end{enumerate}
+
+% ============================================================================
+\section{Extrapolated Disorder Budgets and Layout DRC Feasibility}
+\label{sec:budgets}
+% ============================================================================
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig5_minkov_drc_yield.pdf}
+  \caption{Qualitative Minkov combined-budget projection and Monte Carlo layout DRC feasibility. (a) Extrapolated $\log_2(Q_{\mathrm{SSH}}/Q_{\mathrm{QL}})$ over $(\sigma_{\mathrm{pos}}, \sigma_r)$ using Eq.~\eqref{eq:minkov} parameterized from the single $\sigma=\SI{10}{\nano\meter}$ ensemble (unverified below \SI{10}{\nano\meter}). For $\sigma_{\mathrm{pos}}, \sigma_r \lesssim \SI{0.5}{\nano\meter}$, the map reduces to the nominal single-grid ratio $Q_0^{\mathrm{QL}}/Q_0^{\mathrm{SSH}}=1.79$, which carries the $\ge 2\times$ discretization uncertainty of Section~\ref{sec:e3} and is not a ranking. The solid contour marks $Q_{\mathrm{SSH}}=Q_{\mathrm{QL}}$; the shaded wedge shows the indicative 95\% percentile bootstrap CI on the asymptotic slope $(\sigma_r/\sigma_{\mathrm{pos}})_{\mathrm{crit}} = 1.28\,[0.91, 1.96]$ (spanning unity). Markers S1, S2, S4, and S6 indicate representative process regimes. (b) As-drawn layout DRC pass rate ($w_{\min}\ge\SI{60}{\nano\meter}$, 2,000 isotropic Monte Carlo draws) comparing QL ($w_{\min}=\SI{140.5}{\nano\meter}$), the simulated graded SSH with \SI{5}{\nano\meter} mirror margin (\SI{65.0}{\nano\meter}), and an unsimulated \SI{10}{\nano\meter}-margin layout (\SI{70.0}{\nano\meter}).}
+  \label{fig:budgets}
+\end{figure*}
+
+In the perturbative small-disorder regime ($\sigma \lesssim \SIrange{2}{3}{\nano\meter}$), ensemble-averaged radiation losses of photonic-crystal cavities commonly follow the quadratic Minkov--Savona scaling law~\cite{minkov2013statistics}:
+\begin{equation}
+  \left\langle \frac{1}{Q(\boldsymbol{\sigma})} \right\rangle
+  = \frac{1}{Q_0} + C_x \sigma_x^2 + C_y \sigma_y^2 + C_r \sigma_r^2,
+  \label{eq:minkov}
+\end{equation}
+which holds strictly when $C_i \sigma_i^2 \ll Q_0^{-1}$ or within the Born-approximation regime. We emphasize explicitly that our $\sigma=\SI{10}{\nano\meter}$ ensemble violates $C_i\sigma_i^2 \ll Q_0^{-1}$ by up to $440\times$, so Eq.~\eqref{eq:minkov} is \emph{not verified below \SI{10}{\nano\meter}} in this dataset. Moreover, $Q_0$ is taken from the $T_{\mathrm{harm}}=3000$ nominal runs ($Q_{\mathrm{tot}}=\num{7.42e5}$ and $\num{1.33e6}$ at resolution \SI{29}{\px\per\micro\meter}) while $Q(\sigma)$ is extracted at $T_{\mathrm{harm}}=400$, and the $C_x, C_r$ coefficients for graded SSH are fitted on the DRC-violating, sub-pixel-web layouts of Section~\ref{sec:e4_fdtd}. Under these caveats, the effective $\sigma=\SI{10}{\nano\meter}$ coefficients are $(C_x, C_y, C_r) = (\num{6.20e-7}, \num{1.69e-7}, \num{4.65e-6})\,\mathrm{nm}^{-2}$ for graded SSH and $(\num{3.27e-6}, \num{1.46e-6}, \num{2.23e-6})\,\mathrm{nm}^{-2}$ for QL.
+
+Figure~\ref{fig:budgets}(a) maps the resulting qualitative single-point extrapolation across $(\sigma_{\mathrm{pos}}, \sigma_r)$ with $\sigma_x=\sigma_y=\sigma_{\mathrm{pos}}$. For $\sigma_{\mathrm{pos}}, \sigma_r \lesssim \SI{0.5}{\nano\meter}$, the map reduces to the nominal single-grid ratio $Q_0^{\mathrm{QL}}/Q_0^{\mathrm{SSH}}=1.79$, which carries the $\ge 2\times$ discretization uncertainty of Section~\ref{sec:e3} and is not a ranking. If Eq.~\eqref{eq:minkov} held down from \SI{10}{\nano\meter}, the high-$\sigma$ crossover boundary would occur at $(\sigma_r/\sigma_{\mathrm{pos}})_{\mathrm{crit}} = 1.28$ with an indicative $N=4$ percentile bootstrap 95\% CI of $[0.91, 1.96]$, and the isotropic crossover ($\sigma_r=\sigma_{\mathrm{pos}}$) would lie near $\sigma_{\mathrm{iso}} \approx \SI{0.6}{\nano\meter}$ (95\% bootstrap CI $[0.40, 2.01]\,\mathrm{nm}$, finite in $91.9\%$ of resamples). For isotropic regimes ($\sigma \le \SI{3}{\nano\meter}$, e.g., S1: $0.6,0.6,0.4\,\mathrm{nm}$ and S2: $1.0,1.0,1.0\,\mathrm{nm}$), the bootstrap intervals on $Q_{\mathrm{SSH}}/Q_{\mathrm{QL}}$ span unity ($[0.84, 1.47]$ at S2), making isotropic performance statistically a tie within current uncertainty. Clear separation appears only in strongly anisotropic process corners: placement/stitching-dominated processes (S4: $\sigma_{\mathrm{pos}}=\SI{2.5}{\nano\meter}, \sigma_r=\SI{0.8}{\nano\meter}$, projected $Q_{\mathrm{SSH}}/Q_{\mathrm{QL}}=3.4\times\,[2.3, 4.9]$) favor graded SSH, whereas etch-noise-dominated processes (S6: $\sigma_{\mathrm{pos}}=\SI{0.5}{\nano\meter}, \sigma_r=\SI{2.0}{\nano\meter}$, projected $Q_{\mathrm{QL}}/Q_{\mathrm{SSH}}=1.9\times\,[1.3, 3.3]$) and CD-bias-sensitive wavelength-division applications favor QL.
+
+Complementing optical sensitivity, Fig.~\ref{fig:budgets}(b) quantifies geometric DRC clearance across 2,000 isotropic Monte Carlo realizations (as-drawn layout check against $w_{\min} \ge \SI{60}{\nano\meter}$, without CD-bias allowance). Because QL maintains $w_{\min}=\SI{140.5}{\nano\meter}$, 100\% of layouts clear DRC up to $\sigma_{\mathrm{iso}}=\SI{10}{\nano\meter}$. By contrast, the simulated graded SSH design with a \SI{5}{\nano\meter} mirror margin ($w_{\min}=\SI{65.0}{\nano\meter}$) achieves 100\% layout clearance at $\sigma_{\mathrm{iso}}=\SI{0.5}{\nano\meter}$ but drops to $46.3\%$ at \SI{1.0}{\nano\meter} and $0.1\%$ at \SI{1.5}{\nano\meter}. Increasing the mirror DRC margin from \SI{5}{\nano\meter} to \SI{10}{\nano\meter} ($w_{\min}=\SI{70.0}{\nano\meter}$) restores layout clearance to $100.0\%$ at \SI{1.0}{\nano\meter} and $94.8\%$ at \SI{1.5}{\nano\meter}. At fixed $r=\SI{53.41}{\nano\meter}$ and $L=\SI{381.49}{\nano\meter}$, however, $w_{\min}=\SI{70.0}{\nano\meter}$ forces $\delta_{\mathrm{mirror}}=0.073$ (a $26\%$ reduction); linearly interpolating the E2b gap--$\delta$ relation (\SI{33.5}{\nano\meter} at $0.060$, \SI{55.1}{\nano\meter} at $0.0992$) predicts a $\approx \SI{40}{\nano\meter}$ mirror gap and, with $\xi \propto 1/\Delta\lambda_{\mathrm{gap}}$, $\xi \approx 13$ cells ($N_{\mathrm{side}} \approx 95$ for equivalent $Q_{\mathrm{ax}}/Q_{\mathrm{rad}}$). Because the optical $Q_{\mathrm{rad}}$ and $\xi$ of this \SI{10}{\nano\meter}-margin variant were not simulated in 3D, we report this strictly as a layout-versus-footprint tradeoff to test in future optimization.
+
+% ============================================================================
+\section{3D Closed-Ring SSH Realization (E5)}
+\label{sec:e5}
+% ============================================================================
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig6_ring_closure.pdf}
+  \caption{3D topological ring closure on air-clad \SI{220}{\nano\meter} SOI (E5). (a) Layout of the closed 3D SSH microring ($R_{\mathrm{eq}}=\SI{4.98}{\micro\meter}$, perimeter \SI{31.28}{\micro\meter}, 164 holes, $N_1=N_2=41$ unit cells per domain) hosting opposite close-pair ($A$) and wide-pair ($B$) domain walls. (b) Comparison of Harminv modes ($T_{\mathrm{harm}}=1500$) between straight periodic supercells ($R=\SIlist{5;8}{\micro\meter}$, resolution \SI{29}{\px\per\micro\meter}) and the full curved 3D ring ($R=\SI{5}{\micro\meter}$, resolution \SI{23}{\px\per\micro\meter}). Filled symbols denote $A$-wall modes and open symbols $B$-wall partners; the vertical orange bar shows the probe-dependent $Q$ range ($46.8\text{k}\text{--}80.2\text{k}$) of the ring $A$-wall mode across probes $A$ and $B$. Because the ring ran at coarser resolution (23 vs.\ \SI{29}{\px\per\micro\meter}), curvature and grid-discretization losses are not separated.}
+  \label{fig:ring}
+\end{figure*}
+
+Closing a 1D SSH chain into a periodic ring requires an even number of domain walls: one close-pair ($A$) wall and one wide-pair ($B$) wall separated by $N_1$ and $N_2$ dimerized cells~\cite{hottekilburn2024implementation}. We evaluated two straight periodic supercells matching ring perimeters $R_{\mathrm{eq}}=\SI{4.98}{\micro\meter}$ ($N_1=N_2=41$, 164 holes) and $R_{\mathrm{eq}}=\SI{8.01}{\micro\meter}$ ($N_1=N_2=66$, 264 holes) at resolution \SI{29}{\px\per\micro\meter}, $T_{\mathrm{harm}}=1500$, followed by a full 3D curved SOI ring at $R_{\mathrm{eq}}=\SI{4.98}{\micro\meter}$ (164 holes, resolution \SI{23}{\px\per\micro\meter}, $T_{\mathrm{harm}}=1500$).
+
+\begin{table*}[t]
+\centering
+\caption{3D SSH ring-closure benchmarks (E5, $T_{\mathrm{harm}}=1500$). Probe $A$ and probe $B$ sit at the close-pair and wide-pair domain walls, respectively. Because the curved ring ran at resolution \SI{23}{\px\per\micro\meter} ($1.23\,\mathrm{px}/r_{\min}$) versus \SI{29}{\px\per\micro\meter} ($1.55\,\mathrm{px}/r_{\min}$) for the straight supercells, curvature and discretization losses are not separated.}
+\label{tab:e5}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Geometry & res & $\frac{\mathrm{px}}{r_{\min}}$ & $R_{\mathrm{eq}}$ ($\mu$m) & $A$-wall ($\lambda_A$, $Q_A$) & $B$-wall ($\lambda_B$, $Q_B$) & $\Delta\lambda_{AB}$ (nm) & Notes \\
+\midrule
+\texttt{supercell|R5.0} ($N_1=N_2=41$) & 29 & 1.55 & 4.98 & \SI{1547.64}{\nano\meter}, \num{3.96e5} & \SI{1544.45}{\nano\meter}, \num{1.05e5} & 3.20 & Cross-amp $B@A=0.75$ \\
+\texttt{supercell|R8.0} ($N_1=N_2=66$) & 29 & 1.55 & 8.01 & \SI{1547.36}{\nano\meter}, \num{4.47e5} & \SI{1544.11}{\nano\meter}, \num{1.08e5} & 3.25 & Cross-amp $B@A=0.095$ \\
+\texttt{ring|R5.0} (164 holes) & 23 & 1.23 & 4.98 & \SI{1549.60}{\nano\meter}, \num{4.68e4}--\num{8.02e4}$^\dagger$ & \SI{1547.01}{\nano\meter}, \num{2.50e4} & 2.59 & $\Delta Q_{1/2}=16.6\%$ (probe $A$) \\
+\bottomrule
+\multicolumn{8}{@{}l@{}}{\footnotesize $^\dagger$Probe $A$ extracts $Q=\num{8.02e4}$ ($\lambda=\SI{1549.60}{\nano\meter}, \mathrm{amp}=2.77$); probe $B$ extracts $Q=\num{4.68e4}$ ($\lambda=\SI{1549.62}{\nano\meter}, \mathrm{amp}=0.23$).}
+\end{tabular}%
+}
+\end{table*}
+
+Table~\ref{tab:e5} and Fig.~\ref{fig:ring} confirm that both domain-wall states coexist in 3D SOI. In the straight supercells, increasing wall separation from $R_{\mathrm{eq}}=5.0$ to \SI{8.0}{\micro\meter} reduces inter-wall cross-probe amplitude by nearly an order of magnitude ($0.75 \to 0.095$) while maintaining an invariant $A/B$ spectral split of \SIrange{3.20}{3.25}{\nano\meter} (arising from broken chiral symmetry / next-nearest-neighbor coupling in the real dielectric lattice~\cite{hottekilburn2026phd}) and a consistent $3.8\text{--}4.2\times$ $Q_A/Q_B$ hierarchy ($3.96\text{--}4.47\times 10^5$ vs.\ $1.05\text{--}1.08\times 10^5$).
+
+In the full 3D curved ring ($R_{\mathrm{eq}}=\SI{4.98}{\micro\meter}$), both domain-wall resonances remain isolated within the \SI{33.5}{\nano\meter} core gap (with band-edge/whispering-gallery poles appearing outside the gap at 1505.9, 1508.4, and \SI{1523.1}{\nano\meter}) with a \SI{2.59}{\nano\meter} split: an $A$-wall mode at \SI{1549.60}{\nano\meter} ($Q = \num{8.02e4}$ at probe $A$ with $\Delta Q_{1/2}=16.6\%$ and $\mathrm{err}=1.12\times 10^{-9}$; detected at \SI{1549.62}{\nano\meter} with $Q=\num{4.68e4}$ and weaker amplitude $0.23$ at probe $B$, giving a probe-dependent range $Q \approx 4.7\text{--}8.0\times 10^4$) and a $B$-wall partner at \SI{1547.01}{\nano\meter} ($Q=\num{2.50e4}$, identified by spectral alignment with the supercell doublet rather than direct $E_y$-parity projection). Although the curved-ring $Q$ lies $\sim 5\times$ below the straight $R=\SI{5}{\micro\meter}$ supercell ($3.96\times 10^5$) while bare bend loss at $R=\SI{5}{\micro\meter}$ is negligible (E1), the curved ring ran at a coarser mesh (resolution \SI{23}{\px\per\micro\meter}, $1.23\,\mathrm{px}/r_{\min}$) than the supercell (resolution \SI{29}{\px\per\micro\meter}). Given the grid-discretization sensitivity documented in Section~\ref{sec:e3}, \emph{we do not attribute the $5\times$ difference solely to curvature-induced lattice radiation}; separating curvature from staircasing requires a matched-resolution ring/supercell pair.
+
+% ============================================================================
+\section{Limitations and Pre-Fabrication Verification Roadmap}
+\label{sec:limitations}
+% ============================================================================
+
+To make the boundary between established findings and open numerical work explicit for experimentalists and follow-up studies, we summarize the primary limitations of the present archive:
+\begin{enumerate}
+  \item \textbf{Spatial-resolution convergence:} All head-to-head $Q$ comparisons sit at resolution \SI{29}{\px\per\micro\meter} ($1.55\,\mathrm{px}/r_{\min}$ on SSH vs.\ $2.31\,\mathrm{px}/r_{\min}$ on QL), and E3c did not converge monotonically (resolutions 36 and 43 diverged with subpixel averaging). Resolving nominal $Q$ rankings requires converged runs at $\ge 2.5\text{--}3\,\mathrm{px}/r_{\min}$ (resolution $\ge \SI{47}{\px\per\micro\meter}$ on SSH) with staircased cross-checks and energy-decay $dU/dt$ extraction alongside Harminv to eliminate $Q/(\pi f T_{\mathrm{harm}})>10$ extrapolation bias.
+  \item \textbf{Small-$\sigma$, larger-$N$ disorder ensembles:} E4 used $N=4$ realizations at $\sigma=\SI{10}{\nano\meter}$ ($T_{\mathrm{harm}}=400$), where SSH $\delta x$ and $\delta r$ layouts violate the \SI{60}{\nano\meter} DRC floor and uniform bias suffers negative-$Q$ sign flips. Confirming Eq.~\eqref{eq:minkov} and tightening crossover CIs requires $N \ge 8\text{--}10$ realizations at at least two DRC-feasible amplitudes ($\sigma = 2$ and \SI{3}{\nano\meter}) with $T_{\mathrm{harm}} \ge 1200$ on the \SI{10}{\nano\meter}-margin SSH layout, plus a deterministic uniform-bias sweep at $T_{\mathrm{harm}}\ge 1500$.
+  \item \textbf{Mode volume, parity, and topological control:} Computing $V_{\mathrm{eff}}$ (and $Q/V_{\mathrm{eff}}$) from full 3D DFT field captures, evaluating shifting-boundary sensitivities on a step-$B$ wall and a non-topological period-defect cavity in the same dimerized lattice, checking opposite-parity band clearance on both the $\delta=0.060$ core and $\delta_{\mathrm{mirror}}=0.0992$ mirror cells, and running one matched-resolution (\SI{29}{\px\per\micro\meter}) curved ring/supercell pair with $E_y$-parity mode classification will close the remaining attribution gaps.
+\end{enumerate}
+
+% ============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% ============================================================================
+
+Through a foundry-constrained 3D electromagnetic campaign spanning 353 kernel outputs on standard silicon photonics platforms, we have established a bounded, empirically grounded comparison between 1D SSH domain-wall cavities and deterministic Quan--Lon\v{c}ar nanobeam cavities:
+\begin{enumerate}
+  \item Air-clad \SI{220}{\nano\meter} SOI ($w=\SI{500}{\nano\meter}$, \SI{60}{\nano\meter} rules) supports a DRC-feasible SSH bandgap with +\SI{12.5}{\nano\meter} core margin and negligible bare bend loss down to $R=\SI{2}{\micro\meter}$, whereas \SI{400}{\nano\meter} SiN fails DRC bandgap closure across all 40 tested unit cells.
+  \item Adiabatic $M=4$ dimerization grading ($\delta: 0 \to 0.0992$) reduces the SSH axial localization length by $\approx 40\%$ from $\xi \approx 15.5$ to $9.60$ cells (\SI{3.66}{\micro\meter}, $R^2>0.999$), enabling a radiation-limited nanobeam at $Q_{\mathrm{rad}} \approx 8\times 10^5$ (resolution \SI{29}{\px\per\micro\meter}, single-grid, $\ge 2\times$ discretization uncertainty; $N_{\mathrm{side}}=70$) with no secondary Harminv resonance within the source bandwidth. Because single-grid resolution asymmetry ($1.55$ vs.\ $2.31\,\mathrm{px}/r_{\min}$) and E3c grid swings exceed the single-grid nominal $Q$ difference, nominal $Q$ is not ranked; QL retains a $2\times$ footprint advantage and $2.2\times$ wider minimum webs.
+  \item Fabrication-disorder sensitivity splits consistently by disorder class rather than favoring either architecture unconditionally. Across 3D shifting-boundary perturbation theory and matched 3D FDTD ensembles ($N=4$, $\sigma=\SI{10}{\nano\meter}$), hole-placement jitter ($\delta x$, $\delta y$) favors graded SSH in 8/8 matched realizations (exact sign-test $p=0.125$ per class; $p_{\mathrm{Holm}}=0.056$ and $0.017$ across $m=4$ classes), whereas hole-radius fluctuations and uniform CD bias favor QL in absolute units ($2.20\times$ tighter wavelength stability under bias). Feature-size normalization shows that SSH's absolute radius sensitivity penalty is consistent with its smaller hole radius ($r=\SI{53.4}{\nano\meter}$ vs.\ \SI{104.7}{\nano\meter}), whereas its placement-jitter advantage persists ($0.38\times$ per $1\%$ spacing) after normalization.
+  \item Closing opposite $A$- and $B$-walls onto a full 3D $R=\SI{4.98}{\micro\meter}$ SOI microring yields two domain-wall resonances, isolated within the \SI{33.5}{\nano\meter} core gap and separated by \SI{2.59}{\nano\meter}, with $Q \approx 4.7\text{--}8.0\times 10^4$, providing a first full-3D, foundry-rule-compliant demonstration (single resolution, \SI{23}{\px\per\micro\meter}).
+\end{enumerate}
+
+\section*{Code and Data Availability}
+
+All 353 archived MPB/MEEP JSON outputs, experiment manifests, reproducible analysis scripts (\texttt{analyze\_campaign.py}, \texttt{export\_paper\_metrics.py}, \texttt{make\_figures.py}), and figure source data are publicly archived at \url{https://github.com/Sakeeb91/topological-photonic-crystal-optimizer}. In addition, the repository includes a Lean~4 companion suite (\texttt{formal/}) that machine-checks the foundry DRC geometry-generator invariants and exact-rational $Q$-channel bookkeeping across all 83 valid \texttt{nanobeam3d} JSON outputs (83/83 nominal DRC agreement, exactly zero relative $Q$-channel decomposition error via exact rational arithmetic); the 3D FDTD electromagnetic solver itself is not formally verified.
+
+\bibliographystyle{apsrev4-2}
+\bibliography{references}
+
+\end{document}
