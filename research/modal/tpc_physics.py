@@ -344,7 +344,7 @@ def _two_stage_harminv(sim, mp, comp, pts, fcen, df, T, flux_builder=None,
     if energy_box is not None:
         eb_center, eb_size = energy_box
         def _sample_e(s):
-            e_trace.append([float(s.meep_time() - t_src), float(s.electric_energy_in_box(center=eb_center, size=eb_size))])
+            e_trace.append([float(s.meep_time() - t_src), float(s.field_energy_in_box(center=eb_center, size=eb_size))])
         step_fns.append(mp.at_every(float(energy_dt), _sample_e))
     sim.run(*step_fns, until=T / 2)
     m_half = _modes(hs, fcen - df / 2, fcen + df / 2)
