@@ -105,17 +105,14 @@ def build_workers() -> dict[str, list[tuple[str, str, dict]]]:
             platform="si220", clad="sub", w=0.5, res=40, a=a_m5, b=b_m5,
             r=R_SSH + 1e-3 * bias_nm, target_lambda_um=1.547,
         )))
-    # 3. Optical Q_rad and xi of 10nm-margin graded SSH
-    for ns in (70, 90):
-        w1.append((f"nb_ssh_m10_N{ns}_r29", "nanobeam3d", base_nb(d_ssh_m10(ns), 29, 1500.0)))
-    # 4. sens3d with V_eff on ssh_graded, quan_loncar, ssh_B, and trivial_defect (M6 & M7!)
-    w1.append(("sens3d_ssh_graded_N70_veff", "sens3d", dict(
-        platform="si220", clad="sub", w=0.5, res=29, design=d_ssh_m5(70),
-        fcen=FCEN, df=DF, T_harm=400.0, f_mode=0.6484633630203481, Q_mode=742287.2,
-    )))
+    # 3. sens3d with V_eff on ssh_graded, quan_loncar, ssh_B, and trivial_defect FIRST (M6 & M7!)
     w1.append(("sens3d_ql_diel_n20_veff", "sens3d", dict(
         platform="si220", clad="sub", w=0.5, res=29, design=d_ql(),
         fcen=FCEN, df=DF, T_harm=400.0, f_mode=0.645966, Q_mode=1331497.0,
+    )))
+    w1.append(("sens3d_ssh_graded_N70_veff", "sens3d", dict(
+        platform="si220", clad="sub", w=0.5, res=29, design=d_ssh_m5(70),
+        fcen=FCEN, df=DF, T_harm=400.0, f_mode=0.6484633630203481, Q_mode=742287.2,
     )))
     w1.append(("sens3d_ssh_B_N40_veff", "sens3d", dict(
         platform="si220", clad="sub", w=0.5, res=29, design=d_ssh_b(40),
@@ -125,24 +122,27 @@ def build_workers() -> dict[str, list[tuple[str, str, dict]]]:
         platform="si220", clad="sub", w=0.5, res=29, design=d_trivial(40),
         fcen=FCEN, df=DF, T_harm=400.0,
     )))
+    # 4. Optical Q_rad and xi of 10nm-margin graded SSH (m14)
+    for ns in (70, 90):
+        w1.append((f"nb_ssh_m10_N{ns}_r29", "nanobeam3d", base_nb(d_ssh_m10(ns), 29, 1500.0)))
 
-    # w2a: QL staircased convergence + energy-decay dU/dt check (M1, M2)
+    # w2a: QL staircased convergence FIRST (fastest-first!) + eps_averaging=True with dU/dt (M1, M2)
     w2a = [
-        ("e3c_ql_r29_epsT_T3000_ed", "nanobeam3d", base_nb(d_ql(), 29, 3000.0, eps_averaging=True, energy_decay=True)),
-        ("e3c_ql_r40_epsT_T3000_ed", "nanobeam3d", base_nb(d_ql(), 40, 3000.0, eps_averaging=True, energy_decay=True)),
         ("e3c_ql_r29_epsF_T2000_ed", "nanobeam3d", base_nb(d_ql(), 29, 2000.0, eps_averaging=False, energy_decay=True)),
         ("e3c_ql_r36_epsF_T2000_ed", "nanobeam3d", base_nb(d_ql(), 36, 2000.0, eps_averaging=False, energy_decay=True)),
         ("e3c_ql_r43_epsF_T2000_ed", "nanobeam3d", base_nb(d_ql(), 43, 2000.0, eps_averaging=False, energy_decay=True)),
         ("e3c_ql_r48_epsF_T2000_ed", "nanobeam3d", base_nb(d_ql(), 48, 2000.0, eps_averaging=False, energy_decay=True)),
+        ("e3c_ql_r29_epsT_T3000_ed", "nanobeam3d", base_nb(d_ql(), 29, 3000.0, eps_averaging=True, energy_decay=True)),
+        ("e3c_ql_r40_epsT_T3000_ed", "nanobeam3d", base_nb(d_ql(), 40, 3000.0, eps_averaging=True, energy_decay=True)),
     ]
 
-    # w2b: SSH staircased convergence + energy-decay dU/dt check (M1, M2)
+    # w2b: SSH staircased convergence FIRST + eps_averaging=True with dU/dt (M1, M2)
     w2b = [
-        ("e3c_ssh_r29_epsT_T3000_ed", "nanobeam3d", base_nb(d_ssh_m5(70), 29, 3000.0, eps_averaging=True, energy_decay=True)),
         ("e3c_ssh_r29_epsF_T2000_ed", "nanobeam3d", base_nb(d_ssh_m5(70), 29, 2000.0, eps_averaging=False, energy_decay=True)),
         ("e3c_ssh_r36_epsF_T2000_ed", "nanobeam3d", base_nb(d_ssh_m5(70), 36, 2000.0, eps_averaging=False, energy_decay=True)),
         ("e3c_ssh_r43_epsF_T2000_ed", "nanobeam3d", base_nb(d_ssh_m5(70), 43, 2000.0, eps_averaging=False, energy_decay=True)),
         ("e3c_ssh_r46_epsF_T2000_ed", "nanobeam3d", base_nb(d_ssh_m5(70), 46, 2000.0, eps_averaging=False, energy_decay=True)),
+        ("e3c_ssh_r29_epsT_T3000_ed", "nanobeam3d", base_nb(d_ssh_m5(70), 29, 3000.0, eps_averaging=True, energy_decay=True)),
     ]
 
     # w3: E5 matched-resolution 2x2 matrix (res=23 & res=29 for supercell & ring, per-probe!) (M9)
