@@ -1,0 +1,86 @@
+{
+ "a": 0.20218905100569057,
+ "b": 0.17929972447674447,
+ "r": 0.053408428567540904,
+ "L": 0.38148877548243504,
+ "freqs_edge": [
+  0.6421670879028435,
+  0.6562730008587349,
+  0.846307072292942,
+  0.8493653599357032
+ ],
+ "edge_f1": 0.6421670879028435,
+ "edge_f2": 0.6562730008587349,
+ "gap_abs": 0.014105912955891364,
+ "gap_mid_ratio": 0.021727476035255894,
+ "lambda1_um": 1.5572271124416373,
+ "lambda2_um": 1.5237561177916774,
+ "lambda_mid_um": 1.540309805058124,
+ "dlambda_nm": 33.47099464995984,
+ "f_lightline": 0.9076555067019981,
+ "below_lightline": true,
+ "wall_s": 12.952240705490112,
+ "platform": "si220",
+ "w": 0.5,
+ "t": 0.22,
+ "clad": "sub",
+ "res": 48,
+ "Ly": 2.0,
+ "Lz": 2.0,
+ "target_lambda_um": null,
+ "n_mpb_solves": 1,
+ "history": [
+  {
+   "L": 0.38148877548243504,
+   "lambda_mid_um": 1.540309805058124,
+   "dlambda_nm": 33.47099464995984
+  }
+ ],
+ "fab": {
+  "ok": true,
+  "violations": [],
+  "platform": "si220",
+  "min_hole_diameter_nm": 106.8168571350818,
+  "min_web_nm": 72.48286734166263,
+  "min_rail_nm": 196.5915714324591
+ },
+ "freqs_edge_other_parity": [
+  0.7569012372212081,
+  0.7574086862941231,
+  0.8507201029366707,
+  0.8604971909316992
+ ],
+ "other_parity_in_gap": [],
+ "other_parity_clear": true,
+ "kernel": "mpb_cell",
+ "kernel_wall_s": 33.24540591239929,
+ "meep_version": "1.35.0",
+ "job": {
+  "exp": "E5",
+  "kernel": "mpb_cell",
+  "params": {
+   "platform": "si220",
+   "clad": "sub",
+   "w": 0.5,
+   "a": 0.20218905100569057,
+   "b": 0.17929972447674447,
+   "r": 0.053408428567540904,
+   "res": 48,
+   "Ly": 2.0,
+   "Lz": 2.0,
+   "check_other_parity": true
+  },
+  "tag": "parity_check",
+  "key": "6885a3954b0c744614ca",
+  "tier": "light"
+ },
+ "colab": {
+  "backend": "colab",
+  "session": "tpc-w3",
+  "nproc": 1,
+  "wall_s": 33.58301329612732,
+  "vcpus": 8,
+  "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "ram_gb": 50.99
+ }
+}

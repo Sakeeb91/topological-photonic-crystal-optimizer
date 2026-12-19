@@ -1,0 +1,17 @@
+# E3 Batch 2A (graded SSH ringdown & mirror closure):
+# Run ssh_graded at Nside = [60, 70], res 29, T_harm = 3000 to:
+#   (1) resolve Harminv Q_total / Q_rad with dQ_half < 10% (at T_harm=1000, dQ_half was 46% at Nside=60),
+#   (2) clear the strict mirror-free threshold Q_axial >= 10 * Q_rad at Nside = 70, and
+#   (3) test Q_rad plateau (<= 20%) between Nside = 60 and 70 at identical converged T_harm.
+experiment: E3
+kind: nanobeam
+select: {from: E2, platform: si220, clad: sub, top_k: 1, rank_by: gap_mid_ratio,
+         min_r_nm: 50, min_margin_nm: 10,
+         require: [fab_ok, gap_contains_target, below_lightline]}
+df_gap_multiple: 3.0
+df_min_rel: 0.03
+px_on_r: [1.5]           # res = ceil(1.5 / 0.053408) = 29
+designs:
+  - {kind: ssh_graded, name: ssh_graded, delta_wall: 0.0, delta_mirror: max, mirror_margin_nm: 5, M: 4,
+     Nside: [60, 70]}
+sim: {T_harm: 3000, nfreq: 101, flux: true}

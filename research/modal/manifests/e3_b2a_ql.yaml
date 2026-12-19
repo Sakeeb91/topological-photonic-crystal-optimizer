@@ -1,0 +1,16 @@
+# E3 Batch 2A (retuned dielectric Quan-Loncar control at T_harm = 3000):
+# Uses edge_offset_nm = -14.0 (from Batch 1 measured +13.3 to +14.9 nm detuning) so both
+# dielectric-mode controls land near 1547 nm, with T_harm = 3000 so Harminv dQ_half < 10%.
+# Explicit res: [29] matches common_resolutions of the E2b cell (r = 53.4 nm -> res 29).
+experiment: E3
+kind: nanobeam
+select: {from: E2, platform: si220, clad: sub, top_k: 1, rank_by: gap_mid_ratio,
+         min_r_nm: 50, min_margin_nm: 10,
+         require: [fab_ok, gap_contains_target, below_lightline]}
+df_gap_multiple: 3.0
+df_min_rel: 0.03
+res: [29]
+designs:
+  - {kind: quan_loncar, name: quan_loncar, recipe: true, mode_type: dielectric, n_taper: [20, 30],
+     n_mirror: 15, margin_nm: 5, edge_offset_nm: -14.0, tune_res: 32}
+sim: {T_harm: 3000, nfreq: 101, flux: true}

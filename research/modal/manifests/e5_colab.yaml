@@ -1,0 +1,17 @@
+# E5 Colab ring closure on the E2b cell (si220, sub, w=0.5, r=53.4 nm, >=10 nm fab margin).
+# Supercells at res 29 (periodic straight ring of circumference 2 pi R, isolating A/B wall
+# detuning and wall-wall coupling without bend loss) + full 3D ring at R = 5 um, res 23
+# (meeting res_floor('si220') = 23, Q_bend > 1e6 from E1).
+experiment: E5
+kind: ring
+select: {from: E2, platform: si220, clad: sub, top_k: 1, rank_by: gap_mid_ratio,
+         min_r_nm: 50, min_margin_nm: 10,
+         require: [fab_ok, gap_contains_target, below_lightline]}
+df_gap_multiple: 3.0
+df_min_rel: 0.03
+supercells:
+  - {R_um: 5.0, res: 29}
+  - {R_um: 8.0, res: 29}
+rings:
+  - {R_um: 5.0, res: 23}
+sim: {T_harm: 1500}
