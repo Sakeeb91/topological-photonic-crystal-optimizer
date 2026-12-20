@@ -272,8 +272,9 @@ def parseE3Json (filename : String) (contents : String) : Except String E3Record
   let status ← getStrField? root "status"
   let fcen ← getRatField? root "fcen"
   let df ← getRatField? root "df"
-  let job ← root.getObjVal? "job"
-  let tag ← getStrField? job "tag"
+  let tag := match root.getObjVal? "job" with
+    | .ok job => (getStrField? job "tag").toOption.getD filename
+    | .error _ => filename
   let designJson ← root.getObjVal? "design"
   let (design, mlen) ← parseDesignSpec designJson
   let lamUm := match root.getObjVal? "convergence" with

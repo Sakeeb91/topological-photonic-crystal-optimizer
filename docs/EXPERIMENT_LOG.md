@@ -448,19 +448,50 @@ Combined with the `Nside = 20, 30` `ssh_graded` results from `modal_volume_2026-
   - `supercell3d/8dfd86ed62f164b69f77.json` (`supercell|R8.0`, `res 29`, `N = 132` cells): A-wall **`Q = 4.47e5` at `1547.36 nm`**, B-wall **`Q = 1.08e5` at `1544.11 nm`**, clean separation `Δλ_AB = 3.25 nm` (A-wall `Q` improves `+13%` with larger wall separation while `Δλ_AB` stays invariant).
   - `ring3d/bfe5c66765c1f34822e5.json` (`ring|R5.0`, `res 23`, `T_harm = 1500`, `164` holes): full curved 3D SSH ring A-wall mode **`Q = 4.7e4–8.02e4` at `1549.60–1549.62 nm`** (probe-dependent: `80,183` at probe A, `46,835` at probe B; `dQ_half = 16.6%`, `err = 1.12e-9`), B-wall partner `Q = 2.50e4` at `1547.01 nm` (`Δλ_AB = 2.59 nm`). Note: because `ring|R5.0` ran at `res 23` (`1.23 px/r`) vs `res 29` for `supercell|R5.0`, curvature vs grid-discretization loss is not separated.
 
+## R2-closure-colab: 44-run Reviewer #2 closure campaign (`2026-12-17`–`2026-12-19`, **44/44 COMPLETE**, `$0` Modal)
+
+- **Compute & budget:** Google Colab High-RAM CPU (`$0` Modal spend; Modal frozen at `$7.64 / $10.00`; all Colab VMs terminated, `0.00 CU/hr`, `1,544.39 CU` remaining). Total archived electromagnetic kernel outputs: **`397`** (`353` initial + `44` closure).
+- **Results archived under `research/results/colab_2026-12-17/`** (with logs `r2_w1_mpb_sens.log`, `r2_w2a_e3c_ql.log`, `r2_w2b_seq.log`, `r2_w3_e5_ring29.log`, `r2_fast.log`, `r2_final.log`, `r2_k2.log`):
+  1. **`w1_mpb_sens/` (15/15):**
+     - **m3 (`res = 48` opposite-parity clearance):** All 3 SSH cells (`core δ=0.060`, `m10 δ=0.0730`, `m5 δ=0.0992`) pass `other_parity_clear = true` (nearest TE-odd/TM band at `1320.7–1321.4 nm`, `190.6–202.5 nm` clear).
+     - **M5 mirror MPB bias sweep (`res = 40`, `Δr ∈ [-8, +5] nm`):** Gap shifts linearly at `-5.06 nm/nm` (`37.42 nm` at `-8 nm` to `63.51 nm` at `+5 nm`), keeping biased modes inside the mirror stopband.
+     - **M6 + M7 4-cavity `sens3d` + exact `V_eff` (`res = 29`):**
+       - `ssh_graded`: `V_eff = 1.652 (λ/n_Si)^3`, even/odd peak `6.64:1` (`97.4%` even $\ell_2$), `rms(∂λ/∂x) = 0.0836`, `rms(∂λ/∂r) = 1.1610 nm/nm`.
+       - `ssh_B`: `V_eff = 1.975`, even/odd peak `6.61:1` (`97.2%`), `rms_dx = 0.0871`, `rms_dr = 0.9615 nm/nm`.
+       - `trivial_defect` (`4%` Gaussian spacing stretch over 3 cells in identical `δ = 0.060` lattice, no dimerization flip, `λ = 1534.4 nm`, `Q ≈ 2.00e3`): `V_eff = 1.563`, even/odd peak **`0.97:1` (`47.2%`)**, **`rms_dx = 0.2768` (`3.31×` worse)**, `rms_dr = 0.8189 nm/nm` (demonstrating the `1.418× ≈ √2` topological sublattice-concentration tradeoff).
+       - `quan_loncar`: `V_eff = 1.086`, even/odd peak `0.97:1` (`44.1%`), `rms_dx = 0.1198`, `rms_dr = 0.7068 nm/nm`.
+     - **m14 (`m10` optical 3D check, `res = 29, T_harm = 1500`):** `Nside = 70` (`Q_tot = 4.82e5, Q_rad = 9.79e5, ΔQ_1/2 = 14.1%`), `Nside = 90` (`Q_ax = 3.46e7, Q_ax/Q_rad = 23.9, apparent Q_rad = 0.78–1.45e6, Q_1/2 = 7.76e5, ΔQ_1/2 = 44.1%`, unresolved without `T=3000` `dU/dt`).
+  2. **`w2a_e3c_ql/` (5) & `w2b_e3c_ssh/` (2) — M1/M2 independent `dU/dt` (`field_energy_in_box` every `25 μm/c`) + staircased (`eps_averaging = False`) audit:**
+     - `res = 29, T = 3000` subpixel: SSH Harminv `7.50e5` vs `dU/dt` `6.61–6.77e5` (`R² = 0.972–0.987`, within `12%`); QL Harminv `1.33–1.52e6` (showing `14%` sensitivity to `1e-5` `fcen` rounding) vs `dU/dt` `1.22e6` (`R² = 0.923–0.964`).
+     - `res = 40, T = 3000` subpixel QL: `λ = 1547.79 nm`, Harminv `7.52e6` (negative half-window pole at `Q/(πfT)=1235`) vs `dU/dt` `6.90e6` (`1σ` SE `[6.48, 7.31]e6`, `R² = 0.751` over `0.13%` energy decay) — consistent with `Q_0 ≳ 5e6`.
+     - Staircased (`eps_averaging = False, T = 2000`): QL design mode (`1548 nm`) absent at `res = 29` (`1590.9 nm, 1.50e4`, `0.15%` `dU/dt` match) and `res = 36` (`1524.8 nm, 2.17e4`), reappearing at `res = 43` (`1547.95 nm, Q = 2.01e5`, multi-mode `Q_energy = 6.72–6.78e4`). Staircased SSH at `res = 29` drops to `Q_energy = 3.27e3` (`R² = 0.988`).
+  3. **`w3_e5_ring29/` (3/3) — M9 matched `2×2` E5 ring-closure matrix (`res = 23, 29`, `T_harm = 1500`):**
+     - `res = 29` curved ring (`dual` excitation): `A`-wall **`Q_A = 8.62e4` (`ΔQ_1/2 = 4.2%`, `11.49×` Harminv probe-amplitude contrast, `1551.00 nm`)**, `B`-wall `Q_B = 5.96e4` (`ΔQ_1/2 = 45.0%`, `11.69×`, `1544.80 nm`), `Δλ_AB = 6.21 nm`. Straight `R=5` supercell reference still drifts at `T=1500` (`ΔQ_1/2 = 99.1%` on `A`, `57.1%` on `B`); `res = 23` supercell returned half-window poles only.
+  4. **`w4_bias_s2/` (11) — M4 direct `σ_iso = 2.0 nm` (`N = 3` paired seeds, `T_harm = 1200`) + M5 deterministic `cd_bias` (`T_harm = 1500`):**
+     - Direct `σ_iso = 2 nm` (`QL` vs `SSH m10 N85`, all 6 runs tightly converged `ΔQ_1/2 = 2.0–19.6%`): harmonic-mean `Q_rad = 3.55e4` (SSH, `2/3` wins, `2/3` DRC-clean) vs `3.22e4` (QL, `3/3` DRC-clean) — within `11%` (QL) and `18%` (SSH) of Minkov harmonic-mean prediction (`3.58e4` and `4.34e4`).
+     - Deterministic `cd_bias` (`T = 1500`, `ΔQ_1/2 = 33–80%`): no `Q` collapse (`QL`: `7.88e5, 1.11e6, 2.55e6`, slope `-2.64 nm/nm`; `SSH m5`: `+5 nm` gives `6.34e5`, `ΔQ_1/2 = 33.1%`, DRC-violating `w_min = 55 nm`, while `-5 nm` is an unresolved negative-`Q` sign flip by the uniform tracker rule; slope `-5.74 nm/nm`).
+  5. **`w5a_multisi_ql/` (4) & `w5b_multisi_ssh/` (4) — M3 `N = 8` DRC-clean `offset_y` (`σ_y = 10 nm`):**
+     - **8/8 clean sweep for SSH** (`16/16` DRC-clean): geometric mean `5.91e4` vs `8.32e3` = **`7.11×`** (harmonic mean `7.48×`, range `3.43–15.71×`), exact two-sided Wilcoxon **$p = 0.00781$** (Holm–Bonferroni $m=4$: **$p_{\mathrm{Holm}} = 0.03125 < 0.05$**; $m=3$: $0.0234$), paired $\log_{10} Q$ $t = 12.17$, $p = 5.78 \times 10^{-6}$.
+- **Verification logs & hostile peer review:**
+  - Lean 4 `tpc_audit` over all `111/111` valid `nanobeam3d` JSONs archived in `research/results/logs/lean4_audit_111.log` (`111/111` nominal DRC agreement, `62/111` `10×` mirror-free, `max_Q_channel_rel_err = 0.000e-12`).
+  - Full `pytest` suite (`101` test functions / `130` parametrized test cases passed, `1` skipped) archived in `research/results/logs/pytest_130.log`.
+  - Round 3 hostile peer review (`claude -p --model fable --effort high`) archived in `research/analysis/hostile_review_round3_fable.md`; all 26 audit items patched in `paper/main.tex` and `research/analysis/make_figures.py`, compiled cleanly to `paper/main.pdf` (13 pages, 0 errors, 0 overfull hboxes).
+
 ## Open issues (owner: the next person to touch the code)
 
-1. ~~The E3 report keys by design only.~~ Fixed in `175db31` (keyed by cell L plus design).
-2. ~~Retune the Quan-Loncar control.~~ Done via `ql_recipe` (`3e59567`) and `edge_offset_nm = -14` in E3-colab-b2a (`quan_loncar[dielectric, n20]` lands at `1548.07 nm`, `Q_rad = 1.33e6`).
-3. ~~Mirror length per design for `ssh_graded`.~~ Done in E3-colab-b2a: `ssh_graded[Nside=70]` clears `Q_axial / Q_rad = 33.6 >= 10` and `q_rad_plateau = 0.47%`. Legacy uniform walls (`A`/`B`/`tanh`) still need `Nside ~ 90` if compared directly.
-4. Resolution convergence (`E3c`): `res = [29, 38, 40]` completed (`ssh_graded` `λ` converged to `1.01 nm`, `Q_rad = 7.70e5` at `res 40`); `res 38` grid-commensurability dip and `res 40` QL `T_harm = 1500` ringdown limit remain documented; if formal `dQ_rad < 20%` is needed, run `res 46` (`eps_averaging = True` screened stable) at `T_harm = 2500–3000`.
-5. ~~Fabrication-margin grid.~~ Done in E2b (r >= 50 nm with a margin of at least 10 nm exists).
-6. ~~`tpc_plan._gonogo_e3` `q_rad_plateau` grouping & `T_harm` selection.~~ Fixed in `tpc_plan.py` (prefers longest `T_harm` per `(variant, res)` and groups `quan_loncar` by `(cell, design, mode_type, n_taper)`).
+1. ~~The E3 report keys by design only.~~ Fixed in `175db31`.
+2. ~~Retune the Quan-Loncar control.~~ Done (`15b2f03fe0`, `Q_rad = 1.33e6`, `1548.07 nm`).
+3. ~~Mirror length per design for `ssh_graded`.~~ Done (`Nside=70` for `m5`, `Nside=90` for `m10`).
+4. Resolution & ringdown extensions (optional follow-up): extend `m10 N90` (`ΔQ_1/2 = 44%` at `T=1500`) and `supercell|R5.0` (`res 29`, `ΔQ_1/2 = 99%` at `T=1500`) to `T_harm >= 3000` with `dU/dt` traces; run staircased SSH at `res >= 56` (`>= 3 px/r_min`).
+5. ~~Fabrication-margin grid.~~ Done in E2b and `m10` optical/MC validation.
+6. ~~`tpc_plan._gonogo_e3` `q_rad_plateau` grouping & `T_harm` selection.~~ Fixed in `tpc_plan.py`.
 7. ~~`run_local.py` auto-loading of `research/results/colab_*`.~~ Fixed in `run_local.py`.
-8. ~~E4 CRN FDTD disorder ensembles (`e4_colab.yaml`)~~ **DONE (`32/32`)**. Future code polish: add frequency-tracked primary-mode guard in `tpc_plan.py` or `nanobeam3d` so low-Q band-edge Harminv transients (`position_x|s10|k1`) cannot outrank the high-Q defect mode by back-extrapolated `amp`.
-9. ~~E5 ring closure (`e5_colab.yaml`)~~ **DONE (`4/4`, `go = true`)**.
+8. ~~E4 CRN FDTD disorder ensembles + `N=8` `offset_y` + direct `σ=2 nm` isotropic validation.~~ **DONE**. Optional follow-up: expand direct `σ = 1, 2, 3 nm` isotropic ensembles to `N = 10`.
+9. ~~E5 matched-resolution `2×2` ring closure.~~ **DONE** (`ring|R5.0` `res 29` `A`-wall tightly converged at `Q = 8.62e4, ΔQ_1/2 = 4.2%`). Optional follow-up: combine `M=4` grading with curved ring + bus coupling.
 
 ## Changelog
+
+- **2026-12-19 (R2 closure, Round 3 hostile review & final manuscript):** Completed all 44 Reviewer #2 closure simulations on Colab High-RAM CPU (`$0` Modal; 397 total kernel outputs), updated `export_paper_metrics.py`, `make_figures.py`, `formal/Formal/Audit.lean` (`111/111` Lean 4 audit archived in `lean4_audit_111.log`), `pytest` (`130 passed, 1 skipped` in `pytest_130.log`), ran Round 3 `claude -p --model fable --effort high` (`hostile_review_round3_fable.md`), applied all 26 precision/reporting patches to `paper/main.tex` and Figures 1–6, and compiled clean 13-page `paper/main.pdf`.
 
 - **2026-12-17 (audit reconciliation):** Ran full raw-JSON statistical audit (`research/analysis/analyze_campaign.py`, `export_paper_metrics.py`), Lean 4 `tpc_audit` over all `83/83` valid `nanobeam3d` JSONs (`83/83` nominal DRC agreement, `0.000e-12` Q-channel error), and hostile peer review via `claude -p --model fable` (`research/analysis/hostile_review_results_fable.md`). Reconciled `E4 cd_bias` (`Q` inconclusive at `T_harm=400` due to 3/8 negative-`Q` sign flips; QL wins `2.20×` on `σ_λ`) and `E5 ring|R5.0` (`T_harm=1500`, probe-dependent `Q = 4.7e4–8.02e4`, `res 23` vs `res 29` caveat).
 - **2026-12-15 (final):** Entire 63/63 Colab High-RAM CPU research program **100% completed** (`$0` Modal spend; `46.01 CU` total Colab spend; verified `0` active sessions & `0.00 CU/hr`; `128 passed` in `pytest`). Archived final `E4` SSH `position_x` (`k2–k3`, `4/4` complete) & `offset_y` (`k1–k3`, `4/4` complete) and `E5` `supercell|R8.0` (`4/4` complete) in atomic commits (`b9a09e0` → `7ec270b` → `6efb050` → `fc99794` → `a6e1cc4`). Final class-split empirical verdict established (see 2026-12-17 audit reconciliation for `cd_bias` `Q` and `E3c`/`E5` resolution caveats).

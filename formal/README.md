@@ -70,15 +70,10 @@ lake env lean AxiomCheck.lean
 ./.lake/build/bin/tpc_audit
 ```
 
-### Observed Output on E3 Snapshots (`research/results/modal_volume_2026-11-05/E3/nanobeam3d/`)
+### Observed Output Across Full Campaign (`111` Valid `nanobeam3d` Outputs, Archived in `research/results/logs/lean4_audit_111.log`)
 
 ```text
-Summary: audited=36, ANT_DRC_pass=36/36 (agrees_with_python_fab_nominal=36/36), 10x_mirror_free=1/36, limited_by_mirror=35, limited_by_radiation=1, px_on_rmin>=2=3/36, max_Q_channel_rel_err=0.000e-12
-Cross-design channel comparability (longest-mirror picks): comparable=false
-  - quan_loncar (N=25, res=29): limited_by=radiation
-  - ssh_A (N=40, res=29): limited_by=mirror
-  - ssh_tanh (N=40, res=29): limited_by=mirror
-  - ssh_B (N=40, res=29): limited_by=mirror
-  - ssh_graded (N=30, res=29): limited_by=mirror
-  Verdict: E3 NO-GO for cross-design Q comparison (mixed mirror vs. radiation channels; lengthen mirror-limited SSH variants until Q_axial >= 10 * Q_rad).
+Summary: audited=111, ANT_DRC_pass=111/111 (agrees_with_python_fab_nominal=111/111), 10x_mirror_free=62/111, limited_by_mirror=44, limited_by_radiation=67, max_Q_channel_rel_err=0.000e-12
 ```
+
+(On the initial Modal-only snapshot of 36 files in `research/results/modal_volume_2026-11-05/E3/nanobeam3d/`, `tpc_audit` reported `36/36` nominal DRC agreement, `1/36` `10x_mirror_free`, and `max_Q_channel_rel_err=0.000e-12`, diagnosing why the legacy uniform-mirror walls were mirror-limited.)

@@ -1,0 +1,152 @@
+tpc_audit (Lean 4 Exact Rational Auditor -- Formal.FoundryDRC + Formal.DisorderStats)
+========================================================================================================================
+file         | tag                                                    | DRC  |  web_lb | px/r | win | limited   | 10x  |     Qa/Qr
+------------------------------------------------------------------------------------------------------------------------
+43fc84ace1   | quan_loncar[mode_type=air,n_taper=30]|res29|nominal    | PASS |  177.86 | 2.81 | yes | radiation | PASS | 2332.5252
+9a18cee9d6   | quan_loncar[mode_type=dielectric,n_taper=20]|res29|nominal | PASS |  142.94 | 2.35 | yes | radiation | PASS | 9068.8571
+a2954c418b   | ssh_graded[Nside=40]|res29|nominal                     | PASS |   65.00 | 1.55 | yes | mirror    | FAIL |    0.0719
+c18be9cb40   | quan_loncar[mode_type=air,n_taper=20]|res29|nominal    | PASS |  177.86 | 2.81 | yes | radiation | PASS |  839.6573
+c352c5f5e6   | ssh_graded[Nside=60]|res29|nominal                     | PASS |   65.00 | 1.55 | yes | radiation | FAIL |    4.2235
+eeec2c1d7c   | quan_loncar[mode_type=dielectric,n_taper=30]|res29|nominal | PASS |  142.94 | 2.35 | yes | radiation | PASS | 258027.7668
+f7653abb19   | ssh_graded[Nside=50]|res29|nominal                     | PASS |   65.00 | 1.55 | yes | mirror    | FAIL |    0.5347
+15b2f03fe0   | quan_loncar[n_taper=20]|res29|nominal                  | PASS |  140.46 | 2.31 | yes | radiation | PASS | 2119.8003
+2738077ef3   | ssh_graded[Nside=70]|res29|nominal                     | PASS |   65.00 | 1.55 | yes | radiation | PASS |   33.6070
+4fdbf88520   | quan_loncar[n_taper=20]|res38|nominal                  | PASS |  140.46 | 3.03 | yes | radiation | PASS | 5720.5130
+55e0d44bc0   | ssh_graded[Nside=60]|res29|nominal                     | PASS |   65.00 | 1.55 | yes | radiation | FAIL |    4.4406
+9599b33d7d   | ssh_graded[Nside=70]|res38|nominal                     | PASS |   65.00 | 2.03 | yes | radiation | PASS |   73.3829
+bd276ff298   | quan_loncar[n_taper=20]|res40|nominal                  | PASS |  140.46 | 3.19 | yes | radiation | PASS |  444.8858
+d4159a909a   | quan_loncar[n_taper=30]|res29|nominal                  | PASS |  140.46 | 2.31 | yes | radiation | PASS | 16264.4535
+fa8e64f501   | ssh_graded[Nside=70]|res40|nominal                     | PASS |   65.00 | 2.14 | yes | radiation | PASS |   20.2817
+0daf58ee8a   | ssh_graded[Nside=70]|res29|offset_y|s10|k3             | PASS |   65.00 | 1.55 | yes | radiation | PASS |   15.1479
+0e029e52fc   | quan_loncar[n_taper=20]|res29|position_x|s10|k2        | PASS |  140.46 | 2.31 | yes | radiation | PASS | 16035.3373
+161d165d75   | ssh_graded[Nside=70]|res29|offset_y|s10|k2             | PASS |   65.00 | 1.55 | yes | radiation | PASS |   13.5982
+1ba3a9444a   | quan_loncar[n_taper=20]|res29|radius|s10|k3            | PASS |  140.46 | 2.31 | yes | radiation | PASS | 6419.9501
+2a2f5a7d49   | quan_loncar[n_taper=20]|res29|radius|s10|k1            | PASS |  140.46 | 2.31 | yes | radiation | PASS | 8179.5099
+31fac192c8   | ssh_graded[Nside=70]|res29|position_x|s10|k1           | PASS |   65.00 | 1.55 | yes | radiation | PASS |   69.3217
+37f05e4389   | ssh_graded[Nside=70]|res29|position_x|s10|k2           | PASS |   65.00 | 1.55 | yes | radiation | PASS |  442.6531
+4b7acbae86   | quan_loncar[n_taper=20]|res29|cd_bias|s10|k2           | PASS |  140.46 | 2.31 | yes | radiation | PASS | 5559.8613
+58133b2fa1   | ssh_graded[Nside=70]|res29|position_x|s10|k0           | PASS |   65.00 | 1.55 | yes | radiation | PASS | 1087.5757
+6ab413ea56   | quan_loncar[n_taper=20]|res29|radius|s10|k2            | PASS |  140.46 | 2.31 | yes | radiation | PASS | 13751.5891
+6dde9d09eb   | quan_loncar[n_taper=20]|res29|cd_bias|s10|k1           | PASS |  140.46 | 2.31 | yes | radiation | PASS |  271.4086
+6fd8f3358a   | ssh_graded[Nside=70]|res29|cd_bias|s10|k0              | PASS |   65.00 | 1.55 | yes | mirror    | FAIL |    0.0029
+758fab688d   | ssh_graded[Nside=70]|res29|radius|s10|k0               | PASS |   65.00 | 1.55 | yes | radiation | PASS | 4603.5234
+77167dcb1a   | ssh_graded[Nside=70]|res29|cd_bias|s10|k1              | PASS |   65.00 | 1.55 | yes | mirror    | FAIL |    0.0020
+777462caab   | ssh_graded[Nside=70]|res29|radius|s10|k1               | PASS |   65.00 | 1.55 | yes | radiation | PASS | 7769.4514
+846aecdf42   | quan_loncar[n_taper=20]|res29|radius|s10|k0            | PASS |  140.46 | 2.31 | yes | radiation | PASS | 13245.2015
+88d37390a6   | ssh_graded[Nside=70]|res29|radius|s10|k2               | PASS |   65.00 | 1.55 | yes | radiation | PASS | 2425.9551
+8c9b42ece1   | ssh_graded[Nside=70]|res29|offset_y|s10|k1             | PASS |   65.00 | 1.55 | yes | radiation | PASS |   76.0297
+918333abd0   | quan_loncar[n_taper=20]|res29|offset_y|s10|k0          | PASS |  140.46 | 2.31 | yes | radiation | PASS |   39.7834
+a0d70dc796   | quan_loncar[n_taper=20]|res29|cd_bias|s10|k3           | PASS |  140.46 | 2.31 | yes | radiation | PASS | 1735.6639
+a1913b1906   | ssh_graded[Nside=70]|res29|cd_bias|s10|k3              | PASS |   65.00 | 1.55 | yes | radiation | PASS |   18.8971
+a2a86c9505   | ssh_graded[Nside=70]|res29|offset_y|s10|k0             | PASS |   65.00 | 1.55 | yes | radiation | PASS |   22.5058
+b684a9af7d   | quan_loncar[n_taper=20]|res29|position_x|s10|k3        | PASS |  140.46 | 2.31 | yes | radiation | PASS | 12487.1980
+bb2b2b4457   | quan_loncar[n_taper=20]|res29|cd_bias|s10|k0           | PASS |  140.46 | 2.31 | yes | radiation | PASS |  516.5925
+c83401fb7a   | quan_loncar[n_taper=20]|res29|offset_y|s10|k3          | PASS |  140.46 | 2.31 | yes | radiation | PASS |   10.3395
+cbe04f15ac   | ssh_graded[Nside=70]|res29|radius|s10|k3               | PASS |   65.00 | 1.55 | yes | radiation | PASS | 1357.3466
+cfb1b18ad1   | ssh_graded[Nside=70]|res29|position_x|s10|k3           | PASS |   65.00 | 1.55 | yes | radiation | PASS |  433.8919
+dfe48dd769   | quan_loncar[n_taper=20]|res29|position_x|s10|k0        | PASS |  140.46 | 2.31 | yes | radiation | PASS | 37368.0184
+e519154d2c   | quan_loncar[n_taper=20]|res29|offset_y|s10|k1          | PASS |  140.46 | 2.31 | yes | radiation | PASS |   13.4490
+e6a726c19d   | quan_loncar[n_taper=20]|res29|position_x|s10|k1        | PASS |  140.46 | 2.31 | yes | radiation | PASS | 37932.3496
+f1d81273ac   | quan_loncar[n_taper=20]|res29|offset_y|s10|k2          | PASS |  140.46 | 2.31 | yes | radiation | FAIL |    3.9705
+f8f82c5168   | ssh_graded[Nside=70]|res29|cd_bias|s10|k2              | PASS |   65.00 | 1.55 | yes | mirror    | FAIL |    0.4439
+nb_ssh_m10   | nb_ssh_m10_N70_r29.json                                | PASS |   70.00 | 1.55 | yes | mirror    | FAIL |    0.9712
+nb_ssh_m10   | nb_ssh_m10_N90_r29.json                                | PASS |   70.00 | 1.55 | yes | radiation | PASS |   23.9080
+e3c_ql_r29   | e3c_ql_r29_epsF_T2000_ed.json                          | PASS |  140.46 | 2.31 | yes | radiation | PASS | 3390.3747
+e3c_ql_r29   | e3c_ql_r29_epsT_T3000_ed.json                          | PASS |  140.46 | 2.31 | yes | radiation | PASS | 2127.8922
+e3c_ql_r36   | e3c_ql_r36_epsF_T2000_ed.json                          | PASS |  140.46 | 2.87 | yes | radiation | PASS | 45372.7602
+e3c_ql_r40   | e3c_ql_r40_epsT_T3000_ed.json                          | PASS |  140.46 | 3.19 | yes | radiation | PASS |  427.6741
+e3c_ql_r43   | e3c_ql_r43_epsF_T2000_ed.json                          | PASS |  140.46 | 3.43 | yes | radiation | PASS | 10705.8543
+e3c_ssh_r2   | e3c_ssh_r29_epsF_T2000_ed.json                         | PASS |   65.00 | 1.55 | yes | mirror    | FAIL |    0.0327
+e3c_ssh_r2   | e3c_ssh_r29_epsT_T3000_ed.json                         | PASS |   65.00 | 1.55 | yes | radiation | PASS |   33.3375
+e4_detbias   | e4_detbias_ql_m3nm.json                                | PASS |  140.46 | 2.31 | yes | radiation | PASS | 1096.7845
+e4_detbias   | e4_detbias_ql_m5nm.json                                | PASS |  140.46 | 2.31 | yes | radiation | PASS |  534.2830
+e4_detbias   | e4_detbias_ql_p5nm.json                                | PASS |  140.46 | 2.31 | yes | mirror    | FAIL |    0.3703
+e4_detbias   | e4_detbias_ssh_m5nm.json                               | PASS |   65.00 | 1.55 | yes | mirror    | FAIL |    0.0028
+e4_detbias   | e4_detbias_ssh_p5nm.json                               | PASS |   65.00 | 1.55 | yes | radiation | PASS |  161.5612
+e4_iso2nm_   | e4_iso2nm_ql_k0.json                                   | PASS |  140.46 | 2.31 | yes | radiation | PASS |  343.2048
+e4_iso2nm_   | e4_iso2nm_ql_k1.json                                   | PASS |  140.46 | 2.31 | yes | radiation | PASS |   36.6471
+e4_iso2nm_   | e4_iso2nm_ql_k2.json                                   | PASS |  140.46 | 2.31 | yes | radiation | PASS |   64.7534
+e4_iso2nm_   | e4_iso2nm_sshm10_k0.json                               | PASS |   70.00 | 1.55 | yes | radiation | PASS |  138.3405
+e4_iso2nm_   | e4_iso2nm_sshm10_k1.json                               | PASS |   70.00 | 1.55 | yes | radiation | PASS |  155.0640
+e4_iso2nm_   | e4_iso2nm_sshm10_k2.json                               | PASS |   70.00 | 1.55 | yes | radiation | PASS |  233.3702
+e4_offy_s1   | e4_offy_s10_ql_k4.json                                 | PASS |  140.46 | 2.31 | yes | radiation | FAIL |    2.6755
+e4_offy_s1   | e4_offy_s10_ql_k5.json                                 | PASS |  140.46 | 2.31 | yes | radiation | PASS |   17.0276
+e4_offy_s1   | e4_offy_s10_ql_k6.json                                 | PASS |  140.46 | 2.31 | yes | radiation | PASS |   30.3828
+e4_offy_s1   | e4_offy_s10_ql_k7.json                                 | PASS |  140.46 | 2.31 | yes | radiation | PASS |   34.5518
+e4_offy_s1   | e4_offy_s10_ssh_k4.json                                | PASS |   65.00 | 1.55 | yes | radiation | PASS |   51.6574
+e4_offy_s1   | e4_offy_s10_ssh_k5.json                                | PASS |   65.00 | 1.55 | yes | radiation | FAIL |    6.5924
+e4_offy_s1   | e4_offy_s10_ssh_k6.json                                | PASS |   65.00 | 1.55 | yes | radiation | PASS |   47.4675
+e4_offy_s1   | e4_offy_s10_ssh_k7.json                                | PASS |   65.00 | 1.55 | yes | radiation | PASS |  155.6060
+03e156f882   | quan_loncar|res20|nominal                              | PASS |  142.42 | 1.50 | yes | mirror    | FAIL |    0.0261
+077ddcdd53   | quan_loncar[n_mirror=15,period_scale=0.94]|res20|nominal | PASS |  143.44 | 1.51 | yes | mirror    | FAIL |    0.0325
+1795c1f282   | ssh_A[Nside=30]|res29|nominal                          | PASS |   72.48 | 1.55 | yes | mirror    | FAIL |    0.0079
+1b2ad1c027   | ssh_tanh[Nside=30]|res29|nominal                       | PASS |   72.48 | 1.55 | yes | mirror    | FAIL |    0.0051
+1dabbf6546   | ssh_tanh|res30|nominal                                 | PASS |   62.31 | 1.07 | yes | mirror    | FAIL |    0.0047
+1f0cb3b64e   | ssh_B|res30|nominal                                    | PASS |   66.60 | 1.30 | yes | mirror    | FAIL |    0.0290
+24fb4611be   | ssh_A|res20|nominal                                    | PASS |   62.31 | 0.71 | yes | mirror    | FAIL |    0.0333
+27bfe0af9c   | quan_loncar|res20|nominal                              | PASS |  144.00 | 1.51 | yes | mirror    | FAIL |    0.0274
+2bd38bfd02   | ssh_tanh|res40|nominal                                 | PASS |   62.31 | 1.42 | yes | mirror    | FAIL |    0.0093
+2c35b99bb4   | ssh_A|res20|nominal                                    | PASS |   66.60 | 0.86 | yes | mirror    | FAIL |    0.0325
+2eec725c53   | ssh_A|res30|nominal                                    | PASS |   66.60 | 1.30 | yes | mirror    | FAIL |    0.0067
+34bea5a07e   | ssh_tanh|res20|nominal                                 | PASS |   66.60 | 0.86 | yes | mirror    | FAIL |    0.0193
+381a833a9c   | ssh_tanh[Nside=20]|res29|nominal                       | PASS |   72.48 | 1.55 | yes | mirror    | FAIL |    0.0037
+3f063a560c   | ssh_B|res20|nominal                                    | PASS |   66.60 | 0.86 | yes | mirror    | FAIL |    0.1097
+40d33e47f2   | quan_loncar[n_mirror=25,period_scale=0.94]|res20|nominal | PASS |  143.44 | 1.51 | yes | mirror    | FAIL |    0.0326
+42a8b33660   | ssh_graded[Nside=20]|res29|nominal                     | PASS |   65.00 | 1.55 | yes | mirror    | FAIL |    0.0040
+460e6225ed   | ssh_B|res30|nominal                                    | PASS |   62.31 | 1.07 | yes | mirror    | FAIL |    0.0465
+4e3055137b   | quan_loncar[n_mirror=15,period_scale=0.97]|res20|nominal | PASS |  148.02 | 1.55 | yes | mirror    | FAIL |    0.0262
+63e8b8a5d6   | ssh_A|res30|nominal                                    | PASS |   62.31 | 1.07 | yes | mirror    | FAIL |    0.0093
+698b243b12   | ssh_graded[Nside=30]|res29|nominal                     | PASS |   65.00 | 1.55 | yes | mirror    | FAIL |    0.0118
+74b90f5343   | ssh_B|res20|nominal                                    | PASS |   62.31 | 0.71 | yes | mirror    | FAIL |    0.2947
+7b0d4b3092   | ssh_A[Nside=20]|res29|nominal                          | PASS |   72.48 | 1.55 | yes | mirror    | FAIL |    0.0064
+7bd4435502   | quan_loncar[n_mirror=25,period_scale=0.97]|res20|nominal | PASS |  148.02 | 1.55 | yes | mirror    | FAIL |    0.0338
+7f9dc0dfae   | ssh_A[Nside=40]|res29|nominal                          | PASS |   72.48 | 1.55 | yes | mirror    | FAIL |    0.0129
+805ad621fa   | quan_loncar[n_mirror=25]|res29|nominal                 | PASS |  184.65 | 2.81 | yes | radiation | PASS | 1299.1928
+8166f30cb0   | ssh_tanh|res30|nominal                                 | PASS |   66.60 | 1.30 | yes | mirror    | FAIL |    0.0027
+97fdc34a09   | quan_loncar[n_mirror=25,period_scale=0.955]|res20|nominal | PASS |  145.73 | 1.53 | yes | mirror    | FAIL |    0.0324
+aab54245b1   | ssh_B[Nside=30]|res29|nominal                          | PASS |   72.48 | 1.55 | yes | mirror    | FAIL |    0.0124
+b861efb249   | quan_loncar|res30|nominal                              | PASS |  142.42 | 2.24 | yes | mirror    | FAIL |    0.0268
+c02ad69c0d   | ssh_A|res40|nominal                                    | PASS |   62.31 | 1.42 | yes | mirror    | FAIL |    0.0497
+c20dc1a91f   | quan_loncar[n_mirror=15,period_scale=0.955]|res20|nominal | PASS |  145.73 | 1.53 | yes | mirror    | FAIL |    0.0395
+c5728dae11   | ssh_tanh[Nside=40]|res29|nominal                       | PASS |   72.48 | 1.55 | yes | mirror    | FAIL |    0.0072
+ccf70ef968   | ssh_tanh|res20|nominal                                 | PASS |   62.31 | 0.71 | yes | mirror    | FAIL |    0.0069
+ede9a7c1d8   | quan_loncar|res30|nominal                              | PASS |  144.00 | 2.27 | yes | mirror    | FAIL |    0.0244
+f5259735e6   | ssh_B[Nside=20]|res29|nominal                          | PASS |   72.48 | 1.55 | yes | mirror    | FAIL |    0.0057
+f87f435c26   | ssh_B[Nside=40]|res29|nominal                          | PASS |   72.48 | 1.55 | yes | mirror    | FAIL |    0.0323
+------------------------------------------------------------------------------------------------------------------------
+Summary: audited=111, ANT_DRC_pass=111/111 (agrees_with_python_fab_nominal=111/111), 10x_mirror_free=62/111, limited_by_mirror=44, limited_by_radiation=67, px_on_rmin>=2=44/111, max_Q_channel_rel_err=0.000e-12
+Cross-design channel comparability (longest-mirror picks): comparable=false
+  - quan_loncar (N=25, res=29): limited_by=radiation
+  - ssh_graded (N=70, res=40): limited_by=radiation
+  - nb_ssh_m10_N70_r29.json (N=70, res=29): limited_by=mirror
+  - nb_ssh_m10_N90_r29.json (N=90, res=29): limited_by=radiation
+  - e3c_ql_r29_epsF_T2000_ed.json (N=15, res=29): limited_by=radiation
+  - e3c_ql_r29_epsT_T3000_ed.json (N=15, res=29): limited_by=radiation
+  - e3c_ql_r36_epsF_T2000_ed.json (N=15, res=36): limited_by=radiation
+  - e3c_ql_r40_epsT_T3000_ed.json (N=15, res=40): limited_by=radiation
+  - e3c_ql_r43_epsF_T2000_ed.json (N=15, res=43): limited_by=radiation
+  - e3c_ssh_r29_epsF_T2000_ed.json (N=70, res=29): limited_by=mirror
+  - e3c_ssh_r29_epsT_T3000_ed.json (N=70, res=29): limited_by=radiation
+  - e4_detbias_ql_m3nm.json (N=15, res=29): limited_by=radiation
+  - e4_detbias_ql_m5nm.json (N=15, res=29): limited_by=radiation
+  - e4_detbias_ql_p5nm.json (N=15, res=29): limited_by=mirror
+  - e4_detbias_ssh_m5nm.json (N=70, res=29): limited_by=mirror
+  - e4_detbias_ssh_p5nm.json (N=70, res=29): limited_by=radiation
+  - e4_iso2nm_ql_k0.json (N=15, res=29): limited_by=radiation
+  - e4_iso2nm_ql_k1.json (N=15, res=29): limited_by=radiation
+  - e4_iso2nm_ql_k2.json (N=15, res=29): limited_by=radiation
+  - e4_iso2nm_sshm10_k0.json (N=85, res=29): limited_by=radiation
+  - e4_iso2nm_sshm10_k1.json (N=85, res=29): limited_by=radiation
+  - e4_iso2nm_sshm10_k2.json (N=85, res=29): limited_by=radiation
+  - e4_offy_s10_ql_k4.json (N=15, res=29): limited_by=radiation
+  - e4_offy_s10_ql_k5.json (N=15, res=29): limited_by=radiation
+  - e4_offy_s10_ql_k6.json (N=15, res=29): limited_by=radiation
+  - e4_offy_s10_ql_k7.json (N=15, res=29): limited_by=radiation
+  - e4_offy_s10_ssh_k4.json (N=70, res=29): limited_by=radiation
+  - e4_offy_s10_ssh_k5.json (N=70, res=29): limited_by=radiation
+  - e4_offy_s10_ssh_k6.json (N=70, res=29): limited_by=radiation
+  - e4_offy_s10_ssh_k7.json (N=70, res=29): limited_by=radiation
+  - ssh_A (N=40, res=29): limited_by=mirror
+  - ssh_tanh (N=40, res=29): limited_by=mirror
+  - ssh_B (N=40, res=29): limited_by=mirror
+  Verdict: E3 NO-GO for cross-design Q comparison (mixed mirror vs. radiation channels; lengthen mirror-limited SSH variants until Q_axial >= 10 * Q_rad).
