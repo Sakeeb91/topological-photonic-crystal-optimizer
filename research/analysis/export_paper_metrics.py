@@ -716,12 +716,43 @@ def main() -> None:
     # Direct Minkov prediction at isotropic sigma = 2 nm
     q_pred_2nm_ql = 1.0 / (1.0 / Q0_ql + (2.0 ** 2) * ctot_q_n8)
     q_pred_2nm_ssh = 1.0 / (1.0 / Q0_ssh + (2.0 ** 2) * ctot_s_n8)
+
+    # 10,000-draw percentile bootstrap on the N=8 dataset (N=4 dx, N=8 dy, N=4 dr)
+    rng_n8 = np.random.default_rng(2026)
+    n_boot_n8 = 10000
+    b_crit_n8, b_iso29_n8, b_iso40_n8 = [], [], []
+    for _ in range(n_boot_n8):
+        ix = rng_n8.integers(0, 4, size=4)
+        iy = rng_n8.integers(0, len(offy_ssh_arr), size=len(offy_ssh_arr))
+        ir = rng_n8.integers(0, 4, size=4)
+        cx_s = c_val(q_by[("ssh_graded", "position_x")][ix], Q0_ssh)
+        cy_s = c_val(offy_ssh_arr[iy], Q0_ssh)
+        cr_s = c_val(q_by[("ssh_graded", "radius")][ir], Q0_ssh)
+        cx_q = c_val(q_by[("quan_loncar", "position_x")][ix], Q0_ql)
+        cy_q = c_val(offy_ql_arr[iy], Q0_ql)
+        cr_q = c_val(q_by[("quan_loncar", "radius")][ir], Q0_ql)
+        dpos = (cx_q + cy_q) - (cx_s + cy_s)
+        drad = cr_s - cr_q
+        if dpos > 0 and drad > 0:
+            b_crit_n8.append(math.sqrt(dpos / drad))
+        denom = (cx_q + cy_q + cr_q) - (cx_s + cy_s + cr_s)
+        if denom > 0:
+            b_iso29_n8.append(math.sqrt((1.0 / Q0_ssh - 1.0 / Q0_ql) / denom))
+            b_iso40_n8.append(math.sqrt((1.0 / Q0_ssh - 1.0 / 7521065.0) / denom))
+
     r2_minkov_n8 = {
         "C_ssh_n8_nm2": C_ssh_n8,
         "C_ql_n8_nm2": C_ql_n8,
         "sigma_iso_n8_nm_Q0r29": round(sigma_iso_n8, 3),
         "sigma_iso_n8_nm_Q0ql_r40": round(sigma_iso_n8_r40, 3),
         "crit_ratio_n8": round(crit_ratio_n8, 3),
+        "bootstrap_seed": 2026,
+        "bootstrap_draws": n_boot_n8,
+        "crit_ratio_ci95": [round(float(np.percentile(b_crit_n8, 2.5)), 3), round(float(np.percentile(b_crit_n8, 97.5)), 3)],
+        "crit_ratio_valid_frac": round(len(b_crit_n8) / n_boot_n8, 4),
+        "sigma_iso_ci95_Q0r29": [round(float(np.percentile(b_iso29_n8, 2.5)), 3), round(float(np.percentile(b_iso29_n8, 97.5)), 3)],
+        "sigma_iso_ci95_Q0r40": [round(float(np.percentile(b_iso40_n8, 2.5)), 3), round(float(np.percentile(b_iso40_n8, 97.5)), 3)],
+        "sigma_iso_valid_frac": round(len(b_iso29_n8) / n_boot_n8, 4),
         "pred_Q_iso2nm_ql": round(q_pred_2nm_ql, 0),
         "pred_Q_iso2nm_ssh": round(q_pred_2nm_ssh, 0),
     }

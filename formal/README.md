@@ -66,14 +66,14 @@ lake build tpc_audit --wfail
 # 2. Verify all 50 theorems use only [propext, Classical.choice, Quot.sound]
 lake env lean AxiomCheck.lean
 
-# 3. Audit all E3 nanobeam3d snapshots (auto-detects ../research/results/modal_volume_2026-11-05/E3/nanobeam3d)
-./.lake/build/bin/tpc_audit
+# 3. Audit all 111 valid nanobeam3d JSON outputs across the full campaign (default with no args scans the 36-file Modal snapshot)
+python3 -c 'import glob, json, subprocess; valid=[p for p in sorted(glob.glob("../research/results/**/*.json", recursive=True)) if (lambda d: isinstance(d,dict) and d.get("kernel")=="nanobeam3d" and d.get("status")=="ok")(json.load(open(p)))]; subprocess.run(["./.lake/build/bin/tpc_audit", *valid], check=True)'
 ```
 
 ### Observed Output Across Full Campaign (`111` Valid `nanobeam3d` Outputs, Archived in `research/results/logs/lean4_audit_111.log`)
 
 ```text
-Summary: audited=111, ANT_DRC_pass=111/111 (agrees_with_python_fab_nominal=111/111), 10x_mirror_free=62/111, limited_by_mirror=44, limited_by_radiation=67, max_Q_channel_rel_err=0.000e-12
+Summary: audited=111, ANT_DRC_pass=111/111 (agrees_with_python_fab_nominal=111/111), 10x_mirror_free=62/111, limited_by_mirror=44, limited_by_radiation=67, px_on_rmin>=2=44/111, max_Q_channel_rel_err=0.000e-12
 ```
 
 (On the initial Modal-only snapshot of 36 files in `research/results/modal_volume_2026-11-05/E3/nanobeam3d/`, `tpc_audit` reported `36/36` nominal DRC agreement, `1/36` `10x_mirror_free`, and `max_Q_channel_rel_err=0.000e-12`, diagnosing why the legacy uniform-mirror walls were mirror-limited.)

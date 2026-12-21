@@ -2026,6 +2026,22 @@
       "sigma_iso_n8_nm_Q0r29": 0.661,
       "sigma_iso_n8_nm_Q0ql_r40": 0.943,
       "crit_ratio_n8": 1.251,
+      "bootstrap_seed": 2026,
+      "bootstrap_draws": 10000,
+      "crit_ratio_ci95": [
+        0.902,
+        1.964
+      ],
+      "crit_ratio_valid_frac": 1.0,
+      "sigma_iso_ci95_Q0r29": [
+        0.409,
+        2.172
+      ],
+      "sigma_iso_ci95_Q0r40": [
+        0.583,
+        3.101
+      ],
+      "sigma_iso_valid_frac": 0.9022,
       "pred_Q_iso2nm_ql": 35814.0,
       "pred_Q_iso2nm_ssh": 43367.0
     },

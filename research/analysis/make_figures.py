@@ -139,19 +139,34 @@ def make_fig1(cs: dict) -> None:
                     if R not in pts or res > pts[R][0]:
                         pts[R] = (res, float(q))
         Rs = sorted(pts)
-        Qs = [min(pts[r][1], 5e11) for r in Rs]
+        # Cap values above 1e6 (Harminv resolvability ceiling) at 1.5e6 with hollow/upward markers
+        Rs_lo, Qs_lo, Rs_hi = [], [], []
+        for r in Rs:
+            qv = pts[r][1]
+            if qv > 1e6:
+                Rs_hi.append(r)
+            else:
+                Rs_lo.append(r)
+                Qs_lo.append(qv)
+        Qs_plot = [min(pts[r][1], 1.5e6) for r in Rs]
         if Rs:
-            ax.plot(Rs, Qs, color=col, marker=mk, ls=ls, label=lbl, ms=4.2)
+            ax.plot(Rs, Qs_plot, color=col, ls=ls, lw=1.1, alpha=0.85)
+        if Rs_lo:
+            ax.scatter(Rs_lo, Qs_lo, color=col, marker=mk, s=20, label=lbl, zorder=4)
+        else:
+            ax.plot([], [], color=col, marker=mk, ls=ls, ms=4.0, label=lbl)
+        if Rs_hi:
+            ax.scatter(Rs_hi, [1.5e6] * len(Rs_hi), facecolor="white", edgecolor=col, marker="^", s=34, lw=1.0, zorder=5)
 
-    # Mark unresolved R=5 um si220|sub (> cap)
-    ax.scatter([5.0], [1e11], color=C_BLUE, marker="^", s=36, zorder=5)
-    ax.annotate("$R=5\\,\\mu$m\n(above cap)", xy=(5.0, 1e11), xytext=(7.2, 2e10),
-                fontsize=6.2, color=C_BLUE, arrowprops=dict(arrowstyle="->", color=C_BLUE, lw=0.7))
+    # Mark unresolved R=5 um si220|sub (> 1e6 resolvability cap)
+    ax.scatter([5.0], [1.5e6], facecolor="white", edgecolor=C_BLUE, marker="^", s=38, lw=1.1, zorder=6)
+    ax.axhline(1e6, color=C_BLUE, ls=":", lw=0.75, alpha=0.7)
+    ax.text(30.8, 1.9e6, "$>10^6$ (beyond Harminv cap, $\\triangle$)", ha="right", fontsize=5.3, color=C_BLUE)
     ax.axhline(1e5, color=C_GRAY, ls="--", lw=0.8)
-    ax.text(1.5, 1.6e5, "$Q_{\\mathrm{bend}}=10^5$", ha="left", fontsize=5.9, color=C_GRAY)
+    ax.text(1.5, 1.45e5, "$Q_{\\mathrm{bend}}=10^5$", ha="left", fontsize=5.8, color=C_GRAY)
     ax.set_yscale("log")
     ax.set_xlim(0.5, 31.5)
-    ax.set_ylim(2e2, 8e11)
+    ax.set_ylim(2e2, 4.5e6)
     ax.set_xlabel("Ring bend radius $R$ ($\\mu$m)")
     ax.set_ylabel("Bare bend $Q_{\\mathrm{bend}}$")
     ax.set_title("(b) Bare bend loss (E1)")
@@ -218,9 +233,9 @@ def make_fig2(cs: dict, pm: dict) -> None:
     # Panel (a): Q_axial vs N_side exponential scaling
     ax = axes[0]
     styles = [
-        ("ssh_graded", "Graded $m_5$ ($\\xi=3.65\\,\\mu$m)", C_BLUE, "o", "-"),
+        ("ssh_graded", "Graded $m_5$ ($\\xi=3.66\\,\\mu$m)", C_BLUE, "o", "-"),
         ("ssh_A", "Step $A$-wall ($\\xi=5.88\\,\\mu$m)", C_SKY, "s", "--"),
-        ("ssh_B", "Step $B$-wall ($\\xi=6.11\\,\\mu$m)", C_PURPLE, "^", ":"),
+        ("ssh_B", "Step $B$-wall ($\\xi=6.10\\,\\mu$m)", C_PURPLE, "^", ":"),
         ("ssh_tanh", "Tanh wall ($\\xi=6.03\\,\\mu$m)", C_YELLOW, "D", "-."),
     ]
     for key, lbl, col, mk, ls in styles:
@@ -249,9 +264,14 @@ def make_fig2(cs: dict, pm: dict) -> None:
     qt = np.array(mf["ssh_graded"]["Q_total"], dtype=float)
     ax.plot(ns, qr / 1e5, color=C_BLUE, marker="o", ls="-", ms=4.2, label="SSH $m_5$ $Q_{\\mathrm{rad}}$")
     ax.plot(ns, qt / 1e5, color=C_BLUE, marker="s", ls="--", alpha=0.65, ms=3.5, label="SSH $m_5$ $Q_{\\mathrm{tot}}$")
-    # Add m=10nm graded SSH Q_rad (N70, N90 -> 1.45e6!)
-    ax.plot([70, 90], [m10["N70"]["Q_rad"] / 1e5, m10["N90"]["Q_rad"] / 1e5],
-            color=C_TEAL, marker="P", ls="-", ms=5.2, label="SSH $m_{10}$ ($T=1500$, $\\Delta Q_{1/2}=44$%)")
+    # Add m=10nm graded SSH: N70 solid + N90 vertical range bar (Q_rad,half=8.09e5 to Q_rad,full=1.45e6, ΔQ_1/2=44%)
+    qrad_m10_n90_lo = m10["N90"]["Q_half"] / (m10["N90"]["Q_tot"] / m10["N90"]["Q_rad"]) / 1e5
+    qrad_m10_n90_hi = m10["N90"]["Q_rad"] / 1e5
+    ax.plot([70, 90], [m10["N70"]["Q_rad"] / 1e5, qrad_m10_n90_hi], color=C_TEAL, ls=":", lw=1.1, alpha=0.8)
+    ax.scatter([70], [m10["N70"]["Q_rad"] / 1e5], color=C_TEAL, marker="P", s=38, zorder=5)
+    ax.plot([90, 90], [qrad_m10_n90_lo, qrad_m10_n90_hi], color=C_TEAL, lw=2.2, zorder=5,
+            label="SSH $m_{10}$ ($0.81\\text{–}1.45$M, $\\Delta Q_{1/2}=44$%)")
+    ax.scatter([90, 90], [qrad_m10_n90_lo, qrad_m10_n90_hi], facecolor="white", edgecolor=C_TEAL, marker="P", s=34, lw=1.0, zorder=6)
     # Mark unconverged Batch 1 N60 T=1000 artifact
     ax.scatter([60], [12.4], color=C_BLUE, facecolor="white", edgecolor=C_BLUE, marker="o", s=34, lw=1.1, zorder=5)
     ax.annotate("B1 $T=1000$\n($\\Delta Q_{1/2}=46$%)", xy=(60, 12.4), xytext=(30, 11.4),
@@ -275,9 +295,12 @@ def make_fig2(cs: dict, pm: dict) -> None:
             color=C_ORANGE, marker="s", ls="-", ms=4.5, label="QL subpx ($T=3000$)")
     ax.scatter([29, 40], [e3c["e3c_ql_r29_epsT_T3000_ed"]["Q_energy_qtr"], e3c["e3c_ql_r40_epsT_T3000_ed"]["Q_energy_qtr"]],
                color=C_ORANGE, facecolor="white", edgecolor=C_ORANGE, marker="*", s=65, lw=1.0, zorder=6, label="$dU/dt$ energy fit")
-    # Subpixel-averaged SSH (res=29 T=3000 + dU/dt, plus res=38, 40 T=1500)
-    ax.plot([29, 38, 40], [e3c["e3c_ssh_r29_epsT_T3000_ed"]["Q_tot"], 1.75e5, 7.70e5],
-            color=C_BLUE, marker="o", ls="-", ms=4.2, label="SSH subpx ($N_{70}$)")
+    # Subpixel-averaged SSH Q_tot consistently (res=29 T=3000 + dU/dt, res=38 T=1500, res=40 T=1500 open=79% drift)
+    ax.plot([29, 38, 40], [e3c["e3c_ssh_r29_epsT_T3000_ed"]["Q_tot"], 1.725e5, 7.334e5],
+            color=C_BLUE, ls="-", lw=1.3, label="SSH subpx $Q_{\\mathrm{tot}}$ ($N_{70}$)")
+    ax.scatter([29, 38], [e3c["e3c_ssh_r29_epsT_T3000_ed"]["Q_tot"], 1.725e5], color=C_BLUE, marker="o", s=22, zorder=5)
+    ax.scatter([40], [7.334e5], facecolor="white", edgecolor=C_BLUE, marker="o", s=30, lw=1.1, zorder=6)
+    ax.text(39.7, 1.15e6, "r40 SSH:\n$\\Delta Q_{1/2}=79\\%$", ha="right", fontsize=4.5, color=C_BLUE)
     ax.scatter([29], [e3c["e3c_ssh_r29_epsT_T3000_ed"]["Q_energy_half"]],
                color=C_BLUE, facecolor="white", edgecolor=C_BLUE, marker="*", s=65, lw=1.0, zorder=6)
     # Staircased (eps_averaging=False, T=2000): QL res=29, 36, 43 fundamental mode + SSH res=29 Q_energy
@@ -331,11 +354,13 @@ def make_fig3(pm: dict) -> None:
 
     ax.semilogy(ev_x, ev_y, "o", color=C_BLUE, ms=3.5, label="Even ($A$) sublattice")
     ax.semilogy(od_x, od_y, "s", color=C_DARK, ms=2.9, alpha=0.8, label="Odd ($B$) sublattice")
-    xs_fit = np.linspace(0.5, 5.5, 50)
-    y0 = max(ev_y)
-    ax.semilogy(xs_fit, y0 * np.exp(-2 * xs_fit / 3.696), color=C_TEAL, ls="--", lw=1.1,
-                label="$\\xi_{\\mathrm{field}}=3.70\\,\\mu$m")
-    ax.semilogy(-xs_fit, y0 * np.exp(-2 * xs_fit / 3.696), color=C_TEAL, ls="--", lw=1.1)
+    xs_fit = np.linspace(2.0, 5.8, 50)
+    # Tail fit over 2 <= |x| <= 6 um (beyond central tanh ramp): xi_field = 3.70 um
+    y_tail = [abs(h["df_dr"]) for h in hs if h["ord"] % 2 == 0 and abs(h["x"]) >= 1.9 and abs(h["x"]) <= 2.3]
+    y_ref = y_tail[0] * math.exp(2 * 2.0 / 3.696) if y_tail else max(ev_y)
+    ax.semilogy(xs_fit, y_ref * np.exp(-2 * xs_fit / 3.696), color=C_TEAL, ls="--", lw=1.1,
+                label="$\\xi_{\\mathrm{tail}}=3.70\\,\\mu$m")
+    ax.semilogy(-xs_fit, y_ref * np.exp(-2 * xs_fit / 3.696), color=C_TEAL, ls="--", lw=1.1)
     ax.text(0.0, 3.6e-1, "6.64:1 peak (97.4% even)",
             ha="center", va="center", fontsize=5.6, color=C_BLUE, fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="#CCCCCC", alpha=0.92))
@@ -505,7 +530,7 @@ def make_fig4(cs: dict, pm: dict) -> None:
         pt_x = slopes_pt[r["design"]] * r["bias_nm"]
         col = C_BLUE if r["design"] == "ssh_graded" else C_ORANGE
         ax.scatter([pt_x], [r["dlam_nm"]], color=col, marker="*", s=58, edgecolor=C_DARK, lw=0.5, zorder=6)
-    ax.scatter([], [], color=C_DARK, marker="*", s=45, label="Det. bias $\\pm 5$ nm ($T=1500$)")
+    ax.scatter([], [], color=C_DARK, marker="*", s=45, label="Det. bias $-5,-3,+5$ nm ($T=1500$)")
 
     ax.axhline(0, color="#DDDDDD", lw=0.6, zorder=0)
     ax.axvline(0, color="#DDDDDD", lw=0.6, zorder=0)
@@ -551,7 +576,7 @@ def make_fig5(cs: dict, pm: dict) -> None:
     Q_ql_r40 = 1.0 / (1.0 / 7.521e6 + (Cq["position_x"] + Cq["offset_y"]) * SP**2 + Cq["radius"] * SR**2)
     ax.contour(SP, SR, np.log2(Q_ssh / Q_ql_r40), levels=[0.0], colors=[C_DARK], linestyles="--", linewidths=0.9)
     xs_ray = np.linspace(0.25, 4.0, 50)
-    r_lo, r_hi = 0.901, 1.941
+    r_lo, r_hi = mn8["crit_ratio_ci95"]
     ax.fill_between(xs_ray, np.minimum(4.0, r_lo * xs_ray), np.minimum(4.0, r_hi * xs_ray),
                     color=C_DARK, alpha=0.14, label=f"$N=8$ 95% CI [{r_lo:.2f}, {r_hi:.2f}]")
     ax.plot(xs_ray, xs_ray, color="#333333", ls=":", lw=1.0, label="Isotropic $\\sigma_r=\\sigma_{\\mathrm{pos}}$")
@@ -584,7 +609,7 @@ def make_fig5(cs: dict, pm: dict) -> None:
     specs = [
         ("quan_loncar", "Quan–Lončar (web 140.5 nm)", C_ORANGE, "s", "--"),
         ("ssh_graded_m5", "SSH $m_5$ (web 65 nm, $Q_{\\mathrm{rad}}=0.77$M)", C_BLUE, "o", "-"),
-        ("ssh_graded_m10", "SSH $m_{10}$ (web 70 nm, $0.78\\text{–}1.45$M)", C_TEAL, "^", "-."),
+        ("ssh_graded_m10", "SSH $m_{10}$ (web 70 nm, $0.81\\text{–}1.45$M)", C_TEAL, "^", "-."),
     ]
     for key, lbl, col, mk, ls in specs:
         bs = mc[key]["by_sigma"]
