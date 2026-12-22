@@ -1,0 +1,57 @@
+{
+ "kernel": "nanobeam3d",
+ "status": "unstable",
+ "res": 43,
+ "platform": "si220",
+ "w": 0.5,
+ "clad": "sub",
+ "design": {
+  "kind": "ssh_graded",
+  "L": 0.38148877548243504,
+  "r": 0.053408428567540904,
+  "Nside": 70,
+  "M": 4.0,
+  "delta_wall": 0.0,
+  "delta_mirror": 0.09923
+ },
+ "disorder": null,
+ "reason": "MEEP fields became NaN/Inf (numerical instability; raise the resolution)",
+ "stderr_tail": "Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.\nmeep: simulation fields are NaN or Inf\nAbort(1) on node 2 (rank 2 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 2\n",
+ "wall_s": 9230.968697071075,
+ "job": {
+  "exp": "E3",
+  "kernel": "nanobeam3d",
+  "params": {
+   "platform": "si220",
+   "w": 0.5,
+   "clad": "sub",
+   "fcen": 0.6492200432559385,
+   "df": 0.04231774907931263,
+   "T_harm": 1500,
+   "nfreq": 101,
+   "flux": true,
+   "res": 43,
+   "design": {
+    "kind": "ssh_graded",
+    "L": 0.38148877548243504,
+    "r": 0.053408428567540904,
+    "Nside": 70,
+    "M": 4.0,
+    "delta_wall": 0.0,
+    "delta_mirror": 0.09923
+   }
+  },
+  "tag": "ssh_graded[Nside=70]|res43|nominal",
+  "key": "c8e2fdd602e715dad99b",
+  "tier": "3d_xl"
+ },
+ "colab": {
+  "backend": "colab",
+  "session": "tpc-e3c-gr43",
+  "nproc": 4,
+  "wall_s": 9230.968697071075,
+  "vcpus": 8,
+  "cpu_model": "AMD EPYC 7B12",
+  "ram_gb": 50.99
+ }
+}
